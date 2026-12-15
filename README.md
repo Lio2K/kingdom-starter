@@ -1,194 +1,194 @@
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner-still.svg">
-  <img src="assets/banner.svg" width="100%" alt="kingdom-starter: the word kingdom in wide italic on black, a paper ribbon (one queue, brakes on, every mistake a lesson, night shift) and the king's chrome crown seal">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner-still.es.svg">
+  <img src="assets/banner.es.svg" width="100%" alt="kingdom-starter: la palabra kingdom en cursiva ancha sobre negro, una cinta de papel (una cola, frenos puestos, cada error una lección, modo noche) y el sello del rey con la corona de cromo">
 </picture>
 
 <p align="center">
   <a href="LICENSE"><img src="assets/badge-license.svg" height="26" alt="MIT"></a>
   <img src="assets/badge-python.svg" height="26" alt="Python 3.10+">
-  <img src="assets/badge-deps.svg" height="26" alt="Zero dependencies">
-  <a href="#tests"><img src="assets/badge-tests.svg" height="26" alt="Tests"></a>
-  <a href="https://docs.anthropic.com/en/docs/claude-code"><img src="assets/badge-claude.svg" height="26" alt="Built for Claude Code"></a>
-  <a href="https://github.com/Lio2K/kingdom-guard"><img src="assets/badge-brakes.svg" height="26" alt="Brakes: kingdom-guard"></a>
-  <a href="https://github.com/Lio2K"><img src="assets/badge-lio.svg" height="26" alt="Made by Lio"></a>
+  <img src="assets/badge-deps.svg" height="26" alt="Sin dependencias">
+  <a href="#pruebas"><img src="assets/badge-tests.svg" height="26" alt="Pruebas"></a>
+  <a href="https://docs.anthropic.com/en/docs/claude-code"><img src="assets/badge-claude.svg" height="26" alt="Hecho para Claude Code"></a>
+  <a href="https://github.com/Lio2K/kingdom-guard"><img src="assets/badge-brakes.svg" height="26" alt="Frenos: kingdom-guard"></a>
+  <a href="https://github.com/Lio2K"><img src="assets/badge-lio.svg" height="26" alt="Hecho por Lio"></a>
 </p>
 
-<p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
+<p align="center"><b>Español</b> · <a href="README.en.md">English</a></p>
 
-**An idea factory that corrects itself, with very few mistakes.** Bring your crazy ideas: a team of [Claude Code](https://docs.anthropic.com/en/docs/claude-code) agents researches them, builds them, reviews each other, learns from every mistake and never crosses the lines you set. A **king** (the director agent) keeps the queue full; you only say yes or no.
+**Una fábrica de ideas locas que se autocorrige, con muy pocos errores.** Trae tus ideas: un equipo de agentes de [Claude Code](https://docs.anthropic.com/en/docs/claude-code) las investiga, las construye, se revisa entre sí, aprende de cada error y nunca cruza las líneas que pones. Un **rey** (el agente director) mantiene la cola llena; tú solo dices sí o no.
 
-It rests on three pillars, each with its own test in `tests/test_pillars.py`:
+Se apoya en tres pilares, cada uno con su prueba en `tests/test_pillars.py`:
 
-| | Pillar | In one line |
+| | Pilar | En una línea |
 | --- | --- | --- |
-| `01` | [**Self-customizing**](#self-customizing) | The king proposes changes to the kingdom; you accept them with a yes. |
-| `02` | [**Self-teaching**](#self-teaching) | Mistakes become lessons, what worked goes to the playbook, what gets worse is undone. |
-| `03` | [**Autonomous**](#autonomous) | It plans its own next step and works the night shift, inside a token limit. |
+| `01` | [**Autocustomizable**](#autocustomizable) | El rey propone cambios en el propio reino; tú los aceptas con un sí. |
+| `02` | [**Autodidacta**](#autodidacta) | Los errores se vuelven lecciones, lo que funciona va al playbook y lo que empeora se deshace. |
+| `03` | [**Autónomo**](#autónomo) | Decide su siguiente paso y trabaja de noche, dentro de un límite de tokens. |
 
-## No coding needed
+## Sin saber programar
 
-You never have to open a terminal.
+No hace falta abrir la terminal nunca.
 
-1. **Install the two programs it uses:** [Python](https://www.python.org/downloads/) (tick *Add python.exe to PATH* on Windows) and [Claude Code](https://docs.anthropic.com/en/docs/claude-code/setup) (log in once).
-2. **Download this project** (green *Code* button → *Download ZIP*) and unzip it.
-3. **Double click `instalar.bat`** on Windows, or run `bash instalar.sh` on macOS and Linux. It checks everything; if something is missing it tells you, in plain words, where to get it.
-4. **Answer 3 questions:** a name, what you want it for, and how many tokens it may spend per week. Press Enter to accept any suggestion.
-5. **The web opens by itself.** From there you talk to the king, change helpers, models and limits with buttons, and answer the king's proposals. No files to edit.
+1. **Instala los dos programas que usa:** [Python](https://www.python.org/downloads/) (en Windows, marca *Add python.exe to PATH*) y [Claude Code](https://docs.anthropic.com/en/docs/claude-code/setup) (inicia sesión una vez).
+2. **Descarga este proyecto** (botón verde *Code* → *Download ZIP*) y descomprímelo.
+3. **Haz doble clic en `instalar.bat`** en Windows, o ejecuta `bash instalar.sh` en macOS y Linux. Lo comprueba todo; si falta algo, te dice en llano de dónde sacarlo.
+4. **Contesta 3 preguntas:** un nombre, para qué lo quieres y cuántos tokens puede gastar a la semana. Con Enter aceptas lo que te sugiere.
+5. **La web se abre sola.** Desde ahí hablas con el rey, cambias ayudantes, modelos y límites con botones, y contestas sus propuestas. Sin tocar ficheros.
 
-<img src="assets/steps.en.svg" width="100%" alt="1 double click · 2 three questions · 3 talk to the king">
+<img src="assets/steps.es.svg" width="100%" alt="1 doble clic · 2 tres preguntas · 3 habla con el rey">
 
-Pick a ready-made kingdom in question 2:
+En la pregunta 2 eliges un reino ya hecho:
 
-| Template | For | Helpers it brings |
+| Plantilla | Para | Ayudantes que trae |
 | --- | --- | --- |
-| **Crazy-ideas factory** | trying odd ideas fast and keeping the ones that hold up | researcher, analyst, developer, writer, tester |
-| **Study and learning** | learning a subject with plans, summaries and review questions | tutor, researcher, librarian |
-| **Content creator** | articles, scripts, videos or a blog in your voice | writer, designer, marketer, researcher |
-| **Software project** | an app, a website or a game with tests and small commits | developer, reviewer, tester, librarian, improver |
+| **Fábrica de ideas locas** | probar ideas raras rápido y quedarte con las que aguantan | investigador, analista, programador, redactor, tester |
+| **Estudio y aprendizaje** | aprender un tema con planes, resúmenes y preguntas de repaso | tutor, investigador, documentalista |
+| **Creador de contenido** | artículos, guiones, vídeos o un blog con tu voz | redactor, disenador, marketing, investigador |
+| **Proyecto de software** | una app, una web o un juego con pruebas y commits pequeños | programador, revisor, tester, documentalista, mejora |
 
-Each template writes its own mission into the constitution. If something fails, the kingdom says what happened and how to fix it (for example: *"Claude Code is missing: install it from … and run the installer again"*), never a wall of code. `python3 kingdom.py check` runs the same checks any time.
+Cada plantilla escribe su misión en la constitución. Si algo falla, el reino dice qué ha pasado y cómo arreglarlo (por ejemplo: *«Falta Claude Code: instálalo desde … y vuelve a pulsar instalar»*), nunca un muro de código. `python3 kingdom.py comprobar` repite esas comprobaciones cuando quieras.
 
-## Self-customizing
+## Autocustomizable
 
-The king watches how the kingdom is used and **proposes changes to it**: add or retire a helper, move a role to another model, lower a cap, adopt a new repo, add a line to the playbook. Nothing changes until you say yes, in the terminal or with a button in the web:
+El rey observa cómo se usa el reino y **propone cambios en él**: crear o retirar un ayudante, pasar un rol a otro modelo, bajar un tope, adoptar un repo nuevo o añadir una línea al playbook. Nada cambia hasta que dices sí, en la terminal o con un botón en la web:
 
 ```text
-$ python3 kingdom.py propose
-#3 Move tester to sonnet
-   4 faults in 14 days on Haiku
-Apply it? (y/n) y
-Applied and logged (change #2).
+$ python3 kingdom.py proponer
+#3 Pasar tester a sonnet
+   4 faltas en 14 días con Haiku
+¿Aplicar? (s/n) s
+Aplicado y registrado (cambio #2).
 ```
 
-Some proposals come from simple rules (no AI, no tokens): a Haiku role with 3+ faults in two weeks, docs forgotten 3+ times with no librarian, a helper idle for 30 days, spend above 80% of the week. The king and the auditor add their own with `propose --new '<json>' --why "..."`. A *no* is remembered for 14 days. Every accepted change is logged with its undo. Besides that, `init` asks you everything once (`init --redo` asks again and keeps the lessons).
+Algunas propuestas salen de reglas sencillas (sin IA, sin tokens): un rol con Haiku y 3 faltas o más en dos semanas, 3 veces o más código sin su documento y sin documentalista, un ayudante sin tareas en 30 días, o el gasto por encima del 80 % de la semana. El rey y el auditor añaden las suyas con `proponer --nueva '<json>' --motivo "..."`. Un *no* se recuerda 14 días. Cada cambio aceptado queda registrado con su forma de deshacerlo. Aparte, `init` te lo pregunta todo una vez (`init --rehacer` vuelve a preguntar y conserva las lecciones).
 
-## Self-teaching
+## Autodidacta
 
-Every task leaves something learnt:
+Cada tarea deja algo aprendido:
 
-- **Faults become lessons.** A mechanical guard (files outside the task, code without its doc, work left uncommitted, task over its cap) and a review by a **different model** than the author. Each fault is a one-line lesson in that role's file (max 5, oldest out), read on its next run.
-- **What worked goes to the playbook.** A guard can end with `VERDICT: OK: <trick>`; the trick lands in the *What worked* section of `PLAYBOOK.md`.
-- **Every change is measured, and undone if it got worse.** The auditor compares cost and faults per task before and after each change (`python3 kingdom.py measure <role> <date|commit>`). If faults or cost went up, it undoes the change by itself and tells you.
-- `health.py` runs every 5 minutes and cures without AI: stuck tasks, broken role files, the weekly pause, leftovers.
+- **Las faltas se vuelven lecciones.** Un guardia mecánico (ficheros fuera de la tarea, código sin su documento, trabajo sin commitear, tarea por encima de su tope) y una revisión con un **modelo distinto** del autor. Cada falta es una lección de una línea en la ficha del rol (máximo 5, sale la más antigua), que lee en su siguiente tarea.
+- **Lo que funcionó va al playbook.** Un guardia puede acabar con `VEREDICTO: OK: <truco>`; el truco va a la sección *Lo que funcionó* de `PLAYBOOK.md`.
+- **Cada cambio se mide, y se deshace si empeora.** El auditor compara coste y faltas por tarea antes y después de cada cambio (`python3 kingdom.py medir <rol> <fecha|commit>`). Si suben las faltas o el coste, lo deshace solo y te avisa.
+- `health.py` pasa cada 5 minutos y cura sin IA: tareas colgadas, fichas rotas, la pausa semanal y los restos.
 
-## Autonomous
+## Autónomo
 
-When the queue empties and something new finished, the **king** plans the next step without being asked, at most 3 tasks per turn, and only asks you about what is public or cannot be undone. The token limit and the brakes always apply.
+Cuando la cola se vacía y ha terminado algo nuevo, el **rey** decide el siguiente paso sin que nadie se lo pida, con 3 tareas por turno como mucho, y solo te pregunta por lo público o lo que no tiene vuelta atrás. El límite de tokens y los frenos se aplican siempre.
 
-**Night mode** works while you sleep:
+El **modo noche** trabaja mientras duermes:
 
 ```bash
-python3 kingdom.py night                    # until 08:00, at most half of what is left this week
-python3 kingdom.py night --until 07:30 --cap 3
+python3 kingdom.py noche                    # hasta las 08:00, como mucho la mitad de lo que queda esta semana
+python3 kingdom.py noche --hasta 07:30 --tope 3
 ```
 
-In the morning, `state/morning-<date>.md` (also in the web and on your phone, if you set up [ntfy](https://ntfy.sh)) says what got done, what is blocked, which lessons were learnt, how many tokens were spent and which proposals wait for your yes.
+Por la mañana, `state/morning-<fecha>.md` (también en la web y en el móvil, si configuras [ntfy](https://ntfy.sh)) dice qué se hizo, qué está bloqueado, qué lecciones se aprendieron, cuántos tokens se gastaron y qué propuestas esperan tu sí.
 
-## Set up in 5 minutes (with a terminal)
+## Monta tu reino en 5 minutos (con terminal)
 
-You need Python 3.10+, git and Claude Code (`claude` in your PATH, logged in).
+Necesitas Python 3.10+, git y Claude Code (`claude` en el PATH y con la sesión iniciada).
 
 ```bash
-git clone https://github.com/Lio2K/kingdom-starter my-kingdom && cd my-kingdom
-bash demo.sh en                 # optional: a throwaway kingdom in /tmp, simulated, zero tokens
-python3 kingdom.py init         # easy mode (3 questions) or expert mode (everything)
-python3 kingdom.py serve --open # the workers + the web at http://127.0.0.1:8777
+git clone https://github.com/Lio2K/kingdom-starter mi-reino && cd mi-reino
+bash demo.sh                     # opcional: un reino de usar y tirar en /tmp, simulado, sin gastar tokens
+python3 kingdom.py init          # modo fácil (3 preguntas) o experto (todo)
+python3 kingdom.py servir --abrir  # los agentes + la web en http://127.0.0.1:8777
 ```
 
-<img src="assets/demo.en.svg" width="100%" alt="Animated demo: installer, three questions, the queue at work, a guard's lesson, night mode">
+<img src="assets/demo.es.svg" width="100%" alt="Demo animada: instalador, tres preguntas, la cola trabajando, la lección de un guardia y el modo noche">
 
-Expert mode also asks the king's name, which helpers to hire, projects to adopt as buildings, the cap per task, the model per role, agents in parallel and phone alerts. It writes `kingdom.json`, `CONSTITUTION.md` (`CONSTITUCION.md` in Spanish), `PLAYBOOK.md`, `.claude/agents/<role>.md`, the brakes in `.claude/settings.json` and the `/rey` skill. All plain text.
+El modo experto pregunta además el nombre del rey, qué ayudantes contratar, qué proyectos adoptar como edificios, el tope por tarea, el modelo de cada rol, cuántos agentes a la vez y los avisos al móvil. Escribe `kingdom.json`, `CONSTITUCION.md`, `PLAYBOOK.md`, `.claude/agents/<rol>.md`, los frenos en `.claude/settings.json` y la skill `/rey`. Todo en texto plano.
 
-## How it flows
+## Cómo fluye
 
 ```mermaid
 flowchart LR
-    O([You]) -->|task or chat| Q[(Queue)]
-    K[King] -->|queue empty: next step| Q
-    Q --> W[Agents<br/>claude -p per role]
-    W -->|every tool call| B{{Brakes}}
-    W --> G1[Mechanical guard]
-    G1 --> G2[Review by<br/>another model]
-    G2 -->|fault| L[Lesson]
-    G2 -->|OK + trick| P[Playbook]
-    K -->|proposal| O
-    O -->|yes| C[Change, measured<br/>and undone if worse]
+    O([Tú]) -->|tarea o chat| Q[(Cola)]
+    K[Rey] -->|cola vacía: siguiente paso| Q
+    Q --> W[Agentes<br/>claude -p por rol]
+    W -->|cada herramienta| B{{Frenos}}
+    W --> G1[Guardia mecánico]
+    G1 --> G2[Revisión con<br/>otro modelo]
+    G2 -->|falta| L[Lección]
+    G2 -->|OK + truco| P[Playbook]
+    K -->|propuesta| O
+    O -->|sí| C[Cambio, medido<br/>y deshecho si empeora]
 ```
 
-## Role catalog
+## Catálogo de roles
 
-| Role | Default model | What it does |
+| Rol | Modelo por defecto | Qué hace |
 | --- | --- | --- |
-| **king** *(always)* | Sonnet | The director. Plans the next step and proposes changes. |
-| **guard** *(always)* | Haiku | Reviews every finished task with a different model than its author. |
-| **auditor** *(always)* | Sonnet | Prunes lessons, measures changes and proposes playbook lines. |
-| developer | Sonnet | Writes and fixes code with tests, in small commits. |
-| reviewer | Sonnet | Hunts bugs, security issues and tech debt, read-only. |
-| tester | Haiku | Tests the product like a real user. |
-| librarian | Haiku | Keeps docs current, deduplicated and indexed. |
-| researcher | Sonnet | Searches the web for data and competitors, always cited. |
-| analyst | Sonnet | Stress-tests ideas: assumptions, scenarios, risks, what to measure first. |
-| marketer | Sonnet | Content, SEO and communities; drafts only. |
-| writer | Sonnet | Articles, scripts and copy in your voice. |
-| designer | Sonnet | Interfaces and visuals to a high bar. |
-| tutor | Sonnet | Study plans, summaries and review questions. |
-| finance | Haiku | Watches token spend per role and proposes savings. |
-| improver | Sonnet | Improves the kingdom itself, one fix at a time. |
+| **rey** *(siempre)* | Sonnet | El director. Decide el siguiente paso y propone cambios. |
+| **guardia** *(siempre)* | Haiku | Revisa cada tarea terminada con un modelo distinto del autor. |
+| **auditor** *(siempre)* | Sonnet | Poda lecciones, mide los cambios y propone líneas para el playbook. |
+| programador | Sonnet | Escribe y arregla código con pruebas, en commits pequeños. |
+| revisor | Sonnet | Busca bugs, fallos de seguridad y deuda técnica, sin tocar nada. |
+| tester | Haiku | Prueba el producto como un usuario real. |
+| documentalista | Haiku | Mantiene la documentación al día, sin duplicados y con índice. |
+| investigador | Sonnet | Busca datos y competencia en internet, siempre con fuente. |
+| analista | Sonnet | Pone a prueba las ideas: supuestos, escenarios, riesgos y qué medir primero. |
+| marketing | Sonnet | Contenido, SEO y comunidades; solo borradores. |
+| redactor | Sonnet | Artículos, guiones y textos con tu voz. |
+| disenador | Sonnet | Interfaces y piezas visuales con un listón alto. |
+| tutor | Sonnet | Planes de estudio, resúmenes y preguntas de repaso. |
+| finanzas | Haiku | Vigila el gasto de tokens por rol y propone ahorros. |
+| mejora | Sonnet | Mejora el propio reino, un arreglo cada vez. |
 
-## The `/rey` skill
+## La skill `/rey`
 
-<img src="assets/sticker-king.en.svg" width="140" align="right" alt="crown seal: the king plans the next step">
+<img src="assets/sticker-king.es.svg" width="140" align="right" alt="sello con corona: el rey encarga el siguiente paso">
 
-`init` installs `.claude/skills/rey/SKILL.md`. Open Claude Code in the kingdom folder and type `/rey`: the chat becomes your king. It reads the constitution, looks at the queue and the spend, greets you in a few lines and delegates with `kingdom.py task`.
+`init` instala `.claude/skills/rey/SKILL.md`. Abre Claude Code en la carpeta del reino y escribe `/rey`: el chat se convierte en tu rey. Lee la constitución, mira la cola y el gasto, te saluda en pocas líneas y reparte con `kingdom.py tarea`.
 
-## Commands
+## Órdenes
 
-| Command (es / en) | What it does |
+| Orden (es / en) | Qué hace |
 | --- | --- |
-| `init [--rehacer/--redo] [--plantilla/--template ideas]` | Guided setup |
-| `servir / serve [--abrir/--open] [--simulado/--simulated]` | Agents + web (`--no-web`, `--exit-when-idle`, `--port`) |
-| `proponer / propose [--si/--yes N] [--no N] [--nueva/--new JSON]` | The king's proposals |
-| `medir / measure <role\|all> <date\|commit> [n]` | Cost and faults per task before and after |
-| `noche / night [--hasta/--until 08:00] [--tope/--cap 3]` | Night mode and morning summary |
-| `tarea / task <building> <role> "<brief>" --rutas/--routes …` | Queue a task |
-| `tareas / tasks` · `gasto / spend` · `faltas / faults` · `lecciones / lessons` | Look around |
-| `salud / health` · `auditar / audit` · `comprobar / check` | Health detectors · audit now · is everything installed? |
+| `init [--rehacer/--redo] [--plantilla/--template ideas]` | Asistente |
+| `servir / serve [--abrir/--open] [--simulado/--simulated]` | Agentes + web (`--sin-web`, `--salir-al-vaciar`, `--puerto`) |
+| `proponer / propose [--si/--yes N] [--no N] [--nueva/--new JSON]` | Las propuestas del rey |
+| `medir / measure <rol\|todos> <fecha\|commit> [n]` | Coste y faltas por tarea antes y después |
+| `noche / night [--hasta/--until 08:00] [--tope/--cap 3]` | Modo noche y resumen por la mañana |
+| `tarea / task <edificio> <rol> "<encargo>" --rutas/--routes …` | Encargar una tarea |
+| `tareas / tasks` · `gasto / spend` · `faltas / faults` · `lecciones / lessons` | Mirar |
+| `salud / health` · `auditar / audit` · `comprobar / check` | Detectores · auditar ya · ¿está todo instalado? |
 | `pausa / pause` · `seguir / resume` · `cancelar / cancel <id>` · `ok-publicar / ok-publish` | Control |
 
-## FAQ
+## Preguntas frecuentes
 
-<details><summary><b>How many tokens will it use?</b></summary>
+<details><summary><b>¿Cuántos tokens va a gastar?</b></summary>
 
-Exactly what you allow, as a token limit in API USD. A **weekly limit** (when reached, the kingdom pauses itself and tells you; it resumes on Monday) and a **cap per task** (passed to Claude Code as `--max-budget-usd`). Night mode has its own cap. Simple roles default to Haiku. `python3 kingdom.py spend` shows the week per role. The demo and `--simulated` never call `claude`, so they use no tokens (the numbers they show are made up).
+Exactamente los que permitas, como límite de tokens en USD de la API. Un **límite semanal** (al llegar, el reino se pausa solo y te avisa; sigue el lunes) y un **tope por tarea** (se pasa a Claude Code como `--max-budget-usd`). El modo noche tiene su propio tope. Los roles sencillos usan Haiku. `python3 kingdom.py gasto` enseña la semana por rol. La demo y `--simulado` no llaman a `claude`, así que no gastan tokens (las cifras que enseñan son inventadas).
 </details>
 
-<details><summary><b>Can an agent leak my secrets or wreck my repo?</b></summary>
+<details><summary><b>¿Puede un agente filtrar mis secretos o romper mi repo?</b></summary>
 
-<img src="assets/sticker-brake.en.svg" width="170" align="right" alt="git add -A crossed out: the brake says no">
+<img src="assets/sticker-brake.es.svg" width="170" align="right" alt="git add -A tachado: el freno dice que no">
 
-The brakes (`brakes/brake.py`, from [kingdom-guard](https://github.com/Lio2K/kingdom-guard)) run before every tool call and block: `git add -A`/`.`/`-u`/globs; `git add`/`commit` or edits outside the task's routes; reading `.env`, keys and credentials in any spelling (`~`, `$HOME`, `${HOME}`, absolute paths); switching branches; nested `claude -p`; and anything public (push, release, publish, repo create) unless you ran `kingdom.py ok-publish`. Every block becomes a lesson. Known gaps are listed at the top of `brake.py`: paths built at runtime and obfuscated code run by an interpreter. Brakes reduce risk; they are not a sandbox.
+Los frenos (`brakes/brake.py`, de [kingdom-guard](https://github.com/Lio2K/kingdom-guard)) actúan antes de cada herramienta y bloquean: `git add -A`/`.`/`-u`/comodines; `git add`/`commit` o ediciones fuera de las rutas de la tarea; leer `.env`, claves y credenciales en cualquier forma (`~`, `$HOME`, `${HOME}`, rutas absolutas); cambiar de rama; `claude -p` anidado; y todo lo público (push, release, publicar, crear repos) salvo que hayas dado `kingdom.py ok-publicar`. Cada bloqueo se vuelve lección. Lo que no cubren está al principio de `brake.py`: rutas construidas al vuelo y código ofuscado en un intérprete. Los frenos reducen el riesgo; no son una caja aislada.
 </details>
 
-<details><summary><b>Can the web be changed by another website?</b></summary>
+<details><summary><b>¿Puede otra web cambiar mi reino?</b></summary>
 
-No. It listens only on 127.0.0.1, and every change needs a header that only its own page sends (a form on another site cannot), plus a local `Host`.
+No. Solo escucha en 127.0.0.1, y cada cambio necesita una cabecera que solo envía su propia página (un formulario de otra web no puede), además de un `Host` local.
 </details>
 
-<details><summary><b>Does it publish anything on its own?</b></summary>
+<details><summary><b>¿Publica algo por su cuenta?</b></summary>
 
-No. Pushing, releasing or publishing needs your time-boxed OK, and accepting proposals is always yours.
+No. Hacer push, sacar versiones o publicar necesita tu OK con caducidad, y aceptar propuestas siempre es cosa tuya.
 </details>
 
-## Tests
+## Pruebas
 
 ```bash
 python3 -m unittest discover -s tests -t .
 ```
 
-The wizard is tested with simulated keyboard answers (easy and expert modes, the four templates); the queue, guards, brakes, lessons, health, the three pillars, the web settings and chat, plain errors and the installers with temporary kingdoms. No network, no tokens. `python3 assets/make_assets.py` redraws every image.
+El asistente se prueba con respuestas de teclado simuladas (modo fácil y experto, y las cuatro plantillas); la cola, los guardias, los frenos, las lecciones, la salud, los tres pilares, los ajustes y el chat de la web, los errores en llano y los instaladores, con reinos temporales. Sin red y sin tokens. `python3 assets/make_assets.py` vuelve a dibujar todas las imágenes.
 
-## License
+## Licencia
 
-[MIT](LICENSE). Contributions welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). The fonts in `assets/fonts/` (Anybody and Archivo) are under the SIL Open Font License 1.1.
+[MIT](LICENSE). Se aceptan contribuciones: mira [CONTRIBUTING.md](CONTRIBUTING.md). Las fuentes de `assets/fonts/` (Anybody y Archivo) tienen licencia SIL Open Font License 1.1.
 
-<p align="center"><a href="https://github.com/Lio2K"><img src="assets/sticker-signature.svg" width="120" alt="Lio"></a><br><sub>made by Lio2K · github.com/Lio2K · every image here is drawn with code</sub></p>
+<p align="center"><a href="https://github.com/Lio2K"><img src="assets/sticker-signature.svg" width="120" alt="Lio"></a><br><sub>made by Lio2K · github.com/Lio2K · todas las imágenes están dibujadas con código</sub></p>
