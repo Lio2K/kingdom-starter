@@ -3,6 +3,10 @@
 
     python3 assets/make_assets.py                # runs the test suite first: the header shows the real count
     python3 assets/make_assets.py --tests 92/92  # skip the run (only if you have just run the suite)
+    python3 assets/make_assets.py --no-raster    # only the SVGs (no Chrome or ffmpeg needed)
+
+The README images (header, cards, steps, demo, signature) are WEBP/PNG made by raster.py with headless Chrome and
+ffmpeg from the drawings below: GitHub's mobile app shows a broken image for an SVG header inside <picture>.
 
 No chrome, no stickers, no drawings: dots, segments, bars and one hand-written signature.
 Outputs (es/en where there is text):
@@ -316,16 +320,17 @@ def banner(tests, lang="en", animated=True, mobile=False):
 
 
 # ---------------------------------------------------------------- badges: the kit's l2k-badge (32 px, black, mono label)
-def badge(label, value, mode="led", state=None, h=32):
-    et, fs = label.upper(), 12
-    etw, pad, gap, vh = round(len(et) * 7.2 + len(et) * .9), 12, 11, 18
+def badge(label, value, mode="led", state=None, h=40):
+    """40 px tall (it was 32): next to a 100%-wide header the small ones looked lost."""
+    et, fs = label.upper(), 15
+    etw, pad, gap, vh = round(len(et) * 9 + len(et) * 1.1), 15, 14, 23
     if mode == "dm":
         pts, cols, rows = matrix(value)
         p = vh / rows
         vw = cols * p
     else:
         vw = led_width(value, vh)
-    dot = 12 if state else 0
+    dot = 15 if state else 0
     x1 = pad + etw + gap
     xv = x1 + gap + dot
     w = round(xv + vw + pad)
@@ -337,18 +342,18 @@ def badge(label, value, mode="led", state=None, h=32):
     title = f"{label}: {value}" + (" (failing)" if state == "fail" else "")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
             f'aria-label="{escape(title)}"><title>{escape(title)}</title><defs>{LED_DEFS if mode == "led" else ""}</defs>'
-            f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="6" fill="{NEGRO}" stroke="#2A2A2A"/>'
-            f'<text x="{pad}" y="{h / 2 + 4.2}" fill="#B8B8B8" font-family="{MONO}" font-size="{fs}" letter-spacing=".9" '
+            f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="8" fill="{NEGRO}" stroke="#2A2A2A"/>'
+            f'<text x="{pad}" y="{h / 2 + 5.2}" fill="#B8B8B8" font-family="{MONO}" font-size="{fs}" letter-spacing="1.1" '
             f'textLength="{etw}" lengthAdjust="spacingAndGlyphs">{escape(et)}</text>'
-            f'<path d="M{x1} 8v{h - 16}" stroke="#3A3A3A"/>'
-            + (f'<circle cx="{x1 + gap + 3}" cy="{h / 2}" r="3" fill="{color}"/>' if state else "")
+            f'<path d="M{x1} 10v{h - 20}" stroke="#3A3A3A"/>'
+            + (f'<circle cx="{x1 + gap + 4}" cy="{h / 2}" r="4" fill="{color}"/>' if state else "")
             + val + "</svg>\n")
 
 
 def badges(tests):
     passed, total = tests
     return {"license": badge("License", "MIT", "dm"), "python": badge("Python", "3.10+", "dm"),
-            "deps": badge("Dependencies", "0"),
+            "deps": badge("Deps", "0"),
             "tests": badge("Tests", f"{passed}/{total}", state="ok" if passed == total else "fail")}
 
 
@@ -467,12 +472,8 @@ def run_tests():
 
 def write_all(tests):
     files = {"sticker-signature.svg": signature()}
-    for lang, suffix in (("en", ""), ("es", ".es")):
-        for mobile, part in ((False, ""), (True, "-mobile")):
-            files[f"banner{part}{suffix}.svg"] = banner(tests, lang, True, mobile)
-            files[f"banner{part}-still{suffix}.svg"] = banner(tests, lang, False, mobile)
-        files[f"steps.{lang}.svg"] = steps(lang)
-        files[f"demo.{lang}.svg"] = demo(lang)
+    # The header, the cards, the steps, the demo and the signature go to the README as WEBP/PNG (raster.py):
+    # GitHub's mobile app does not show SVG headers inside <picture>. banner(), steps() and demo() stay as their source.
     for key, text in badges(tests).items():
         files[f"badge-{key}.svg"] = text
     for name, text in files.items():
@@ -486,3 +487,6 @@ if __name__ == "__main__":
     tests = tuple(int(n) for n in arg.split("/")) if arg else run_tests()
     print(f"tests {tests[0]}/{tests[1]}")
     print("\n".join(write_all(tests)))
+    if "--no-raster" not in sys.argv:
+        import raster
+        print("\n".join(raster.write_all(tests)))

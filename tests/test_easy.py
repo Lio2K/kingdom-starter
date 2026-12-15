@@ -182,8 +182,13 @@ class InstallersAndWordingTest(unittest.TestCase):
             self.assertIn(needle, es)
         for text in (en, es):
             self.assertIn("https://github.com/Lio2K", text)
-            self.assertIn("assets/sticker-signature.svg", text)
+            self.assertIn("assets/signature.webp", text)
             self.assertIn("prefers-reduced-motion", text)
+            # GitHub's mobile app shows a broken image for SVG inside <picture>: pictures carry only WEBP/PNG
+            for block in re.findall(r"<picture>.*?</picture>", text, flags=re.S):
+                self.assertNotIn(".svg", block)
+            for name in set(re.findall(r"assets/[\w.-]+\.(?:webp|png|svg)", text)):
+                self.assertTrue((ROOT / name).is_file(), name)
         self.assertIn("made by Lio2K", (ROOT / "LICENSE").read_text(encoding="utf-8"))
 
 

@@ -1,15 +1,17 @@
+<p>
 <picture>
-  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/banner-mobile-still.es.svg">
-  <source media="(max-width: 600px)" srcset="assets/banner-mobile.es.svg">
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner-still.es.svg">
-  <img src="assets/banner.es.svg" width="100%" alt="kingdom-starter en matriz de puntos sobre negro. Panel LED: pruebas 119/119, versión 0.1.0 y 0 dependencias; etiqueta de inventario con código de barras y un LED rojo de «en marcha»">
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/header-mobile-still.es.png">
+  <source media="(max-width: 600px)" srcset="assets/header-mobile.es.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/header-still.es.png">
+  <img src="assets/header.es.webp" width="100%" alt="kingdom-starter en grande, en matriz de puntos blancos sobre negro, con la frase «Una fábrica de ideas locas que se autocorrige». Panel LED con los datos reales: pruebas 119/119, versión 0.1.0 y 0 dependencias. Etiqueta de inventario Lio2K con código de barras KS-0.1.0 y licencia MIT, y un único LED rojo de «en marcha». Al cargar, una franja de luz recorre los puntos y se enciende el LED rojo">
 </picture>
+</p>
 
 <p align="center">
-  <a href="LICENSE"><img src="assets/badge-license.svg" height="28" alt="Licencia MIT"></a>
-  <img src="assets/badge-python.svg" height="28" alt="Python 3.10 o posterior">
-  <img src="assets/badge-deps.svg" height="28" alt="0 dependencias">
-  <a href="#pruebas"><img src="assets/badge-tests.svg" height="28" alt="Pruebas: 119 de 119 en verde"></a>
+  <a href="LICENSE"><img src="assets/badge-license.svg" height="40" alt="Licencia MIT"></a>
+  <img src="assets/badge-python.svg" height="40" alt="Python 3.10 o posterior">
+  <img src="assets/badge-deps.svg" height="40" alt="0 dependencias">
+  <a href="#pruebas"><img src="assets/badge-tests.svg" height="40" alt="Pruebas: 119 de 119 en verde"></a>
 </p>
 
 <p align="center"><b>Español</b> · <a href="README.en.md">English</a></p>
@@ -17,17 +19,24 @@
 **Trae tus ideas locas; el reino las prueba y se corrige solo, con muy pocos errores.** Un equipo de agentes de [Claude Code](https://docs.anthropic.com/en/docs/claude-code) las investiga, las construye, se revisa entre sí, aprende de cada error y nunca cruza las líneas que pones. Un **rey** (el agente director) mantiene la cola llena; tú solo dices sí o no.
 
 **Dos caminos.** Lo primero que te pregunta el instalador es: «¿Empiezas de cero o ya tienes agentes o repos montados?».
-- **A) De cero:** contestas unas pocas preguntas y te lo monta entero, con todo activado.
-- **B) Ya tengo algo:** le dices la carpeta de lo tuyo y te propone pieza a pieza qué añadir; no instala nada sin tu sí, y `python3 kingdom.py quitar` lo deshace.
-Si en la carpeta ya ves hooks, `.claude/agents` o un `CLAUDE.md` tuyos, te recomienda el B.
+
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/card-paths-mobile.es.webp">
+  <img src="assets/card-paths.es.webp" width="100%" alt="Dos caminos en dos paneles. A, de cero: init con 4 preguntas, te lo monta entero con todo activado; orden python3 kingdom.py init. B, ya tengo algo: integrar a la carta, te propone pieza a pieza qué añadir, nada sin tu sí y quitar lo deshace; orden python3 kingdom.py integrar &lt;carpeta&gt;. Al pie, junto al LED rojo: si hay hooks, .claude/agents o un CLAUDE.md en tu carpeta, te recomienda el B">
+</picture>
+</p>
 
 Se apoya en tres pilares, cada uno con su prueba en `tests/test_pillars.py`:
 
-| | Pilar | En una línea |
-| --- | --- | --- |
-| `01` | [**Autocustomizable**](#autocustomizable) | El rey propone cambios en el propio reino; tú los aceptas con un sí. |
-| `02` | [**Autodidacta**](#autodidacta) | Los errores se vuelven lecciones, lo que funciona va al playbook y lo que empeora se deshace. |
-| `03` | [**Autónomo**](#autónomo) | Decide su siguiente paso y trabaja de noche, dentro de un límite de tokens. |
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/card-pillars-mobile.es.webp">
+  <img src="assets/card-pillars.es.webp" width="100%" alt="Tres pilares numerados en puntos: 01 Autocustomizable, el rey propone cambios en el propio reino y tú dices sí o no; 02 Autodidacta, los errores se vuelven lecciones y lo que empeora se deshace solo; 03 Autónomo, decide su siguiente paso y trabaja de noche dentro de un tope">
+</picture>
+</p>
+
+Léelos por partes: [Autocustomizable](#autocustomizable) · [Autodidacta](#autodidacta) · [Autónomo](#autónomo).
 
 ## Sin saber programar
 
@@ -39,7 +48,12 @@ No hace falta abrir la terminal nunca.
 4. **Elige A (de cero) y contesta 4 preguntas** (con B te pregunta la carpeta: mira [¿Ya tienes agentes?](#ya-tienes-agentes)): un nombre, para qué lo quieres, cuántos tokens puede gastar a la semana y con qué nombre y correo firman los commits (de serie `Kingdom <kingdom@localhost>`; se guarda solo en tus proyectos, nunca en tu git global, y sin él git no deja commitear). Con Enter aceptas lo que te sugiere.
 5. **La web se abre sola.** Desde ahí hablas con el rey, cambias ayudantes, modelos y límites con botones, y contestas sus propuestas. Sin tocar ficheros.
 
-<img src="assets/steps.es.svg" width="100%" alt="Tres pasos numerados en puntos: 01 doble clic en instalar.bat o instalar.sh, 02 cuatro preguntas (nombre, para qué, tokens y firma), 03 habla con el rey en la web, que se abre sola">
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/steps-mobile.es.webp">
+  <img src="assets/steps.es.webp" width="100%" alt="Tres pasos numerados en puntos: 01 doble clic en instalar.bat o instalar.sh, 02 cuatro preguntas (nombre, para qué, tokens y firma), 03 habla con el rey en la web, que se abre sola">
+</picture>
+</p>
 
 En la pregunta 2 eliges un reino ya hecho:
 
@@ -81,6 +95,13 @@ Cuando la cola se vacía y ha terminado algo nuevo, el **rey** lee las últimas 
 
 El **modo noche** trabaja mientras duermes:
 
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/card-night-mobile.es.webp">
+  <img src="assets/card-night.es.webp" width="100%" alt="Modo noche: trabaja hasta las 08:00 en un reloj LED, como mucho con la mitad de lo que queda esta semana; orden python3 kingdom.py noche. Al lado, el tique del resumen de la mañana (state/morning-&lt;fecha&gt;.md) con sus apartados: qué se hizo, qué está bloqueado, lecciones aprendidas, tokens gastados y propuestas">
+</picture>
+</p>
+
 ```bash
 python3 kingdom.py noche                    # hasta las 08:00, como mucho la mitad de lo que queda esta semana
 python3 kingdom.py noche --hasta 07:30 --tope 3
@@ -106,7 +127,12 @@ python3 kingdom.py init          # modo fácil (4 preguntas) o experto (todo)
 python3 kingdom.py servir --abrir  # los agentes + la web en http://127.0.0.1:8777
 ```
 
-<img src="assets/demo.es.svg" width="100%" alt="Terminal animada: el instalador, las cuatro preguntas, la cola trabajando con un LED rojo en la tarea en marcha, la lección de un guardia y el modo noche">
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/demo-mobile.es.webp">
+  <img src="assets/demo.es.webp" width="100%" alt="Terminal animada, línea a línea y simulada, sin gastar tokens: el instalador, las cuatro preguntas, la cola trabajando con un LED rojo en la tarea en marcha, la lección de un guardia y el modo noche">
+</picture>
+</p>
 
 El modo experto pregunta además el nombre del rey, qué ayudantes contratar, qué proyectos adoptar como edificios, el tope por tarea, el modelo de cada rol, cuántos agentes a la vez y los avisos al móvil. Escribe `kingdom.json`, `CONSTITUCION.md`, `PLAYBOOK.md`, `.claude/agents/<rol>.md`, los frenos en `.claude/settings.json` y la skill `/rey`. Todo en texto plano.
 
@@ -195,10 +221,10 @@ No. Hacer push, sacar versiones o publicar necesita tu OK con caducidad, y acept
 python3 -m unittest discover -s tests -t .
 ```
 
-El asistente se prueba con respuestas de teclado simuladas (modo fácil y experto, y las cuatro plantillas); la cola, los guardias, los frenos, las lecciones, la salud, los tres pilares, los ajustes y el chat de la web, los errores en llano y los instaladores, con reinos temporales. Sin red y sin tokens. `python3 assets/make_assets.py` corre la suite y vuelve a dibujar todas las imágenes con su número real de pruebas.
+El asistente se prueba con respuestas de teclado simuladas (modo fácil y experto, y las cuatro plantillas); la cola, los guardias, los frenos, las lecciones, la salud, los tres pilares, los ajustes y el chat de la web, los errores en llano y los instaladores, con reinos temporales. Sin red y sin tokens. `python3 assets/make_assets.py` corre la suite y vuelve a dibujar todas las imágenes con su número real de pruebas (las del README salen en WEBP y PNG con Chrome sin ventana y ffmpeg; sin ellos, `--no-raster` solo rehace los SVG).
 
 ## Licencia
 
 [MIT](LICENSE). Se aceptan contribuciones: mira [CONTRIBUTING.md](CONTRIBUTING.md). Las fuentes de `assets/fonts/` (Archivo) tienen licencia SIL Open Font License 1.1.
 
-<p align="center"><a href="https://github.com/Lio2K"><img src="assets/sticker-signature.svg" width="180" alt="Firma de Lio, a mano"></a><br><sub>Hecho por Lio · <a href="https://github.com/Lio2K">github.com/Lio2K</a></sub></p>
+<p align="center"><a href="https://github.com/Lio2K"><img src="assets/signature.webp" width="200" alt="Firma de Lio, a mano, en blanco sobre una placa negra"></a><br><sub>Hecho por Lio · <a href="https://github.com/Lio2K">github.com/Lio2K</a></sub></p>

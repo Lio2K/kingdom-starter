@@ -10,3 +10,6 @@ PROPOSALS.md
 state/
 __pycache__/
 *.pyc
+
+# make_assets/raster.py scratch (deleted after each run)
+assets/.raster-tmp/
