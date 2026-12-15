@@ -189,7 +189,12 @@ PURPOSES = {
                  "mission": {"es": "Construir software que funciona: cambios pequeños, cada uno con su prueba y su "
                                    "documento, revisados por otro modelo.",
                              "en": "Build software that works: small changes, each with its test and its doc, "
-                                   "reviewed by another model."}},
+                                   "reviewed by another model."},
+                 # Every role of a software kingdom gets this rule: python3 -m unittest always runs, pytest may not.
+                 "rule": {"es": "- Pruebas con unittest de la biblioteca estándar (`python3 -m unittest`), salvo que "
+                                "el repo ya use pytest; compruébalas con la misma herramienta con que se escribieron.\n",
+                          "en": "- Tests with the standard library's unittest (`python3 -m unittest`) unless the repo "
+                                "already uses pytest; run them with the same tool they were written for.\n"}},
 }
 DEFAULT_PURPOSE = "ideas"
 # Old answer files may still say "code" / "other".
@@ -243,11 +248,12 @@ def required_keys():
 def render(key, lang, model, cfg, lessons=()):
     """Text of `.claude/agents/<id>.md` for a role."""
     r = CATALOG[key]
-    purpose = PURPOSES[purpose_key(cfg.get("purpose"))]["label"][lang]
+    chosen = PURPOSES[purpose_key(cfg.get("purpose"))]
+    purpose = chosen["label"][lang]
     body = r["body"][lang].format(king=cfg.get("king", "King"), kingdom=cfg.get("name", "Kingdom"), purpose=purpose)
     title = cfg.get("king") if key == "king" else r["id"][lang].capitalize()
     out = (f"---\nname: {r['id'][lang]}\ndescription: {r['desc'][lang]}\nmodel: {model}\ntools: {r['tools']}\n---\n\n"
-           f"# {title}\n\n{body}\n\n{RULES[lang]}\n{LESSONS_TITLE[lang]}\n{LESSONS_HINT[lang]}\n")
+           f"# {title}\n\n{body}\n\n{RULES[lang]}{chosen.get('rule', {}).get(lang, '')}\n{LESSONS_TITLE[lang]}\n{LESSONS_HINT[lang]}\n")
     for i, lesson in enumerate(lessons, 1):
         out += f"{i}. {lesson}\n"
     return out

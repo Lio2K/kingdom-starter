@@ -19,6 +19,14 @@ class GuardsTest(unittest.TestCase):
     def test_code_without_doc(self):
         self.assertEqual(guards.mechanical("", ["src/a.py"], [], [], ["src"], 0, 2)[0][0], "undocumented")
 
+    def test_asks_commit_ignores_negated_mentions(self):
+        self.assertTrue(guards.asks_commit("Arregla el bug y haz un commit"))
+        self.assertTrue(guards.asks_commit("No dudes, commitea solo tus rutas"))
+        self.assertFalse(guards.asks_commit("No modifiques nada ni hagas commits"))
+        self.assertFalse(guards.asks_commit("Never commit anything. Report only."))
+        self.assertFalse(guards.asks_commit("Revisa el código sin commitear"))
+        self.assertEqual(guards.mechanical("", [], [], [], [], 0, 2, "es", "No modifiques nada ni hagas commits", False), [])
+
     def test_pick_model_differs_from_author(self):
         self.assertEqual(guards.pick_model("sonnet", ["sonnet", "haiku"]), "haiku")
         self.assertEqual(guards.pick_model("haiku", ["haiku", "sonnet"]), "sonnet")

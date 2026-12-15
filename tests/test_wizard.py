@@ -45,7 +45,7 @@ class WizardTest(unittest.TestCase):
             str(self.app), "app", "",                              # one building, then finish
             "abc", "10",                                           # weekly: invalid, then valid
             "50", "2",                                             # task cap above weekly, then valid
-            "", "3", "mi-tema"])                                   # models, workers, ntfy
+            "", "3", "mi-tema", ""])                               # models, workers, ntfy, signature
         self.assertEqual(ask.answers, [])
         self.assertEqual(cfg["name"], "Reino Prueba")
         self.assertEqual(cfg["budget"], {"weekly_usd": 10.0, "task_usd": 2.0})
@@ -74,7 +74,7 @@ class WizardTest(unittest.TestCase):
 
     def test_custom_roles_and_models(self):
         cfg, _ = self.interactive(["en", "x", "", "", "2", "1,2", "", "", "", "n",
-                                   "haiku", "", "", "opus", "", "1", ""])
+                                   "haiku", "", "", "opus", "", "1", "", ""])
         # roles: king, guard, auditor (always) + catalog #1 and #2 of the optional list
         self.assertEqual(list(cfg["roles"]), ["king", "guard", "auditor", "developer", "reviewer"])
         self.assertEqual(cfg["roles"]["king"]["model"], "haiku")
@@ -83,12 +83,15 @@ class WizardTest(unittest.TestCase):
         self.assertTrue((self.root / "CONSTITUTION.md").exists())
         self.assertEqual(cfg["name"], "My Kingdom")
 
-    def test_easy_mode_asks_three_questions(self):
-        """Easy mode (the default for people): name, what for, weekly token limit. Everything else by default."""
-        cfg, ask = self.interactive(["es", "", "Taller de Ana", "1", "15"])
+    def test_easy_mode_asks_four_questions(self):
+        """Easy mode (the default for people): name, what for, weekly token limit and the commit signature.
+        Everything else by default; the king goes with haiku."""
+        cfg, ask = self.interactive(["es", "", "Taller de Ana", "1", "15", ""])
         self.assertEqual(ask.answers, [])
         questions = [p for p in ask.prompts if not p.startswith("Idioma")]
-        self.assertEqual(len(questions), 4, questions)  # the mode question + the 3 questions
+        self.assertEqual(len(questions), 5, questions)  # the mode question + the 4 questions
+        self.assertEqual(cfg["roles"]["rey"]["model"], "haiku")
+        self.assertEqual(cfg["git"], {"name": "Kingdom", "email": "kingdom@localhost"})
         self.assertEqual(cfg["mode"], "easy")
         self.assertEqual((cfg["name"], cfg["purpose"], cfg["budget"]["weekly_usd"]), ("Taller de Ana", "ideas", 15))
         self.assertEqual(cfg["budget"]["task_usd"], 2)

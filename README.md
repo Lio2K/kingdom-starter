@@ -32,10 +32,10 @@ No hace falta abrir la terminal nunca.
 1. **Instala los dos programas que usa:** [Python](https://www.python.org/downloads/) (en Windows, marca *Add python.exe to PATH*) y [Claude Code](https://docs.anthropic.com/en/docs/claude-code/setup) (inicia sesión una vez).
 2. **Descarga este proyecto** (botón verde *Code* → *Download ZIP*) y descomprímelo.
 3. **Haz doble clic en `instalar.bat`** en Windows, o ejecuta `bash instalar.sh` en macOS y Linux. Lo comprueba todo; si falta algo, te dice en llano de dónde sacarlo.
-4. **Contesta 3 preguntas:** un nombre, para qué lo quieres y cuántos tokens puede gastar a la semana. Con Enter aceptas lo que te sugiere.
+4. **Contesta 4 preguntas:** un nombre, para qué lo quieres, cuántos tokens puede gastar a la semana y con qué nombre y correo firman los commits (de serie `Kingdom <kingdom@localhost>`; se guarda solo en tus proyectos, nunca en tu git global, y sin él git no deja commitear). Con Enter aceptas lo que te sugiere.
 5. **La web se abre sola.** Desde ahí hablas con el rey, cambias ayudantes, modelos y límites con botones, y contestas sus propuestas. Sin tocar ficheros.
 
-<img src="assets/steps.es.svg" width="100%" alt="1 doble clic · 2 tres preguntas · 3 habla con el rey">
+<img src="assets/steps.es.svg" width="100%" alt="1 doble clic · 2 cuatro preguntas · 3 habla con el rey">
 
 En la pregunta 2 eliges un reino ya hecho:
 
@@ -44,7 +44,7 @@ En la pregunta 2 eliges un reino ya hecho:
 | **Fábrica de ideas locas** | probar ideas raras rápido y quedarte con las que aguantan | investigador, analista, programador, redactor, tester |
 | **Estudio y aprendizaje** | aprender un tema con planes, resúmenes y preguntas de repaso | tutor, investigador, documentalista |
 | **Creador de contenido** | artículos, guiones, vídeos o un blog con tu voz | redactor, disenador, marketing, investigador |
-| **Proyecto de software** | una app, una web o un juego con pruebas y commits pequeños | programador, revisor, tester, documentalista, mejora |
+| **Proyecto de software** | una app, una web o un juego con pruebas (unittest, o pytest si el repo ya lo usa) y commits pequeños | programador, revisor, tester, documentalista, mejora |
 
 Cada plantilla escribe su misión en la constitución. Si algo falla, el reino dice qué ha pasado y cómo arreglarlo (por ejemplo: *«Falta Claude Code: instálalo desde … y vuelve a pulsar instalar»*), nunca un muro de código. `python3 kingdom.py comprobar` repite esas comprobaciones cuando quieras.
 
@@ -66,14 +66,14 @@ Algunas propuestas salen de reglas sencillas (sin IA, sin tokens): un rol con Ha
 
 Cada tarea deja algo aprendido:
 
-- **Las faltas se vuelven lecciones.** Un guardia mecánico (ficheros fuera de la tarea, código sin su documento, trabajo sin commitear, tarea por encima de su tope) y una revisión con un **modelo distinto** del autor. Cada falta es una lección de una línea en la ficha del rol (máximo 5, sale la más antigua), que lee en su siguiente tarea.
+- **Las faltas se vuelven lecciones.** Un guardia mecánico (ficheros fuera de la tarea, código sin su documento, trabajo sin commitear, tarea por encima de su tope y `sin_commit`: si el encargo pide un commit y HEAD no cambió, la tarea queda «no cumplido» sin gastar en la revisión) y una revisión con un **modelo distinto** del autor. Cada falta es una lección de una línea en la ficha del rol (máximo 5, sale la más antigua), que lee en su siguiente tarea.
 - **Lo que funcionó va al playbook.** Un guardia puede acabar con `VEREDICTO: OK: <truco>`; el truco va a la sección *Lo que funcionó* de `PLAYBOOK.md`.
 - **Cada cambio se mide, y se deshace si empeora.** El auditor compara coste y faltas por tarea antes y después de cada cambio (`python3 kingdom.py medir <rol> <fecha|commit>`). Si suben las faltas o el coste, lo deshace solo y te avisa.
 - `health.py` pasa cada 5 minutos y cura sin IA: tareas colgadas, fichas rotas, la pausa semanal y los restos.
 
 ## Autónomo
 
-Cuando la cola se vacía y ha terminado algo nuevo, el **rey** decide el siguiente paso sin que nadie se lo pida, con 3 tareas por turno como mucho, y solo te pregunta por lo público o lo que no tiene vuelta atrás. El límite de tokens y los frenos se aplican siempre.
+Cuando la cola se vacía y ha terminado algo nuevo, el **rey** lee las últimas tareas con su veredicto (ok, no cumplido o sin revisar; las mismas que da `kingdom.py tareas`, y el historial con `--todas`) y decide el siguiente paso sin que nadie se lo pida, con 3 tareas por turno como mucho, y solo te pregunta por lo público o lo que no tiene vuelta atrás. El límite de tokens y los frenos se aplican siempre.
 
 El **modo noche** trabaja mientras duermes:
 
@@ -91,11 +91,11 @@ Necesitas Python 3.10+, git y Claude Code (`claude` en el PATH y con la sesión 
 ```bash
 git clone https://github.com/Lio2K/kingdom-starter mi-reino && cd mi-reino
 bash demo.sh                     # opcional: un reino de usar y tirar en /tmp, simulado, sin gastar tokens
-python3 kingdom.py init          # modo fácil (3 preguntas) o experto (todo)
+python3 kingdom.py init          # modo fácil (4 preguntas) o experto (todo)
 python3 kingdom.py servir --abrir  # los agentes + la web en http://127.0.0.1:8777
 ```
 
-<img src="assets/demo.es.svg" width="100%" alt="Demo animada: instalador, tres preguntas, la cola trabajando, la lección de un guardia y el modo noche">
+<img src="assets/demo.es.svg" width="100%" alt="Demo animada: instalador, cuatro preguntas, la cola trabajando, la lección de un guardia y el modo noche">
 
 El modo experto pregunta además el nombre del rey, qué ayudantes contratar, qué proyectos adoptar como edificios, el tope por tarea, el modelo de cada rol, cuántos agentes a la vez y los avisos al móvil. Escribe `kingdom.json`, `CONSTITUCION.md`, `PLAYBOOK.md`, `.claude/agents/<rol>.md`, los frenos en `.claude/settings.json` y la skill `/rey`. Todo en texto plano.
 
@@ -119,7 +119,7 @@ flowchart LR
 
 | Rol | Modelo por defecto | Qué hace |
 | --- | --- | --- |
-| **rey** *(siempre)* | Sonnet | El director. Decide el siguiente paso y propone cambios. |
+| **rey** *(siempre)* | Sonnet (Haiku en modo fácil) | El director. Decide el siguiente paso y propone cambios. |
 | **guardia** *(siempre)* | Haiku | Revisa cada tarea terminada con un modelo distinto del autor. |
 | **auditor** *(siempre)* | Sonnet | Poda lecciones, mide los cambios y propone líneas para el playbook. |
 | programador | Sonnet | Escribe y arregla código con pruebas, en commits pequeños. |
