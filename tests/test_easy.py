@@ -120,7 +120,7 @@ class PlainErrorsTest(unittest.TestCase):
         for lang in ("es", "en"):
             for key in doctor.MSG[lang]:
                 if isinstance(doctor.MSG[lang][key], tuple):
-                    text = doctor.say(key, lang, v="3.8", port=8777, what="x", line=3, text="x")
+                    text = doctor.say(key, lang, v="3.8", port=8777, what="x", line=3, text="x", repo="/r")
                     self.assertIn("→", text)
                     self.assertNotIn("Traceback", text)
 

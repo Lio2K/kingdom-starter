@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS tasks (
   id INTEGER PRIMARY KEY, created TEXT, building TEXT, role TEXT, brief TEXT, routes TEXT DEFAULT '[]',
   status TEXT DEFAULT 'pending', priority INTEGER DEFAULT 0, reviews INTEGER, model TEXT, started TEXT,
   finished TEXT, heartbeat TEXT, cost REAL DEFAULT 0, report TEXT, error TEXT, attempts INTEGER DEFAULT 0,
-  base TEXT, dirty TEXT, worker TEXT, simulated INTEGER DEFAULT 0, chat INTEGER DEFAULT 0);
+  base TEXT, dirty TEXT, worker TEXT, simulated INTEGER DEFAULT 0, chat INTEGER DEFAULT 0, verdict TEXT);
 CREATE TABLE IF NOT EXISTS faults (id INTEGER PRIMARY KEY, date TEXT, role TEXT, task INTEGER, type TEXT,
   detail TEXT, origin TEXT);
 CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, date TEXT, kind TEXT, text TEXT);
@@ -73,7 +73,12 @@ TEXT = {
            "ask": "¿Aplicar? (s/n) ", "applied": "Aplicado y registrado (cambio #{id}).", "rejected": "Descartado.",
            "no_proposals": "No hay propuestas pendientes.", "night_start": "Modo noche hasta {end}, tope {cap:.2f} "
                                                                            "USD de tokens.",
-           "spend": "{spent:.2f} / {limit} USD de tokens esta semana · tope {cap} por tarea"},
+           "spend": "{spent:.2f} / {limit} USD de tokens esta semana · tope {cap} por tarea",
+           "recent": "\n\nÚltimas tareas y su veredicto (lee el informe de las «no cumplido» antes de encargar "
+                     "nada; si hace falta, repite el encargo con su lección):\n{rows}",
+           "verdicts": {"ok": "ok", "fail": "no cumplido", None: "sin revisar"},
+           "signed": "Tarea #{id}: {repo} no tenía firma para los commits; se usa la del reino ({who}).",
+           "tasks_hint": "(las últimas {n}; el historial entero con --todas)"},
     "en": {"no_config": "No kingdom yet. Run: python3 kingdom.py init",
            "queued": "Task #{id} queued ({building}/{role}).",
            "director": "The queue is empty. Look at what finished (python3 kingdom.py tasks --all) and queue the "
@@ -92,7 +97,12 @@ TEXT = {
            "ask": "Apply it? (y/n) ", "applied": "Applied and logged (change #{id}).", "rejected": "Dropped.",
            "no_proposals": "No pending proposals.", "night_start": "Night mode until {end}, cap {cap:.2f} USD of "
                                                                   "tokens.",
-           "spend": "{spent:.2f} / {limit} USD of tokens this week · cap {cap} per task"},
+           "spend": "{spent:.2f} / {limit} USD of tokens this week · cap {cap} per task",
+           "recent": "\n\nLatest tasks and their verdict (read the report of every 'not met' one before queuing "
+                     "anything; if needed, queue it again with its lesson):\n{rows}",
+           "verdicts": {"ok": "ok", "fail": "not met", None: "not reviewed"},
+           "signed": "Task #{id}: {repo} had no commit signature; using the kingdom's ({who}).",
+           "tasks_hint": "(the last {n}; the whole history with --all)"},
 }
 
 
@@ -102,6 +112,10 @@ def now():
 
 def t(cfg, key, **kw):
     return TEXT.get(cfg.get("language", "en"), TEXT["en"])[key].format(**kw)
+
+
+def verdict_word(cfg, verdict):
+    return TEXT.get(cfg.get("language", "en"), TEXT["en"])["verdicts"].get(verdict, verdict)
 
 
 # ---------------------------------------------------------------- config and storage
@@ -124,10 +138,11 @@ def connect(root=None):
     c.execute("PRAGMA journal_mode=WAL")
     c.executescript(SCHEMA)
     proposals.ensure(c)
-    try:  # databases made by an older version
-        c.execute("ALTER TABLE tasks ADD COLUMN chat INTEGER DEFAULT 0")
-    except sqlite3.OperationalError:
-        pass
+    for column in ("chat INTEGER DEFAULT 0", "verdict TEXT"):  # databases made by an older version
+        try:
+            c.execute(f"ALTER TABLE tasks ADD COLUMN {column}")
+        except sqlite3.OperationalError:
+            pass
     return c
 
 
@@ -320,6 +335,7 @@ def execute(c, cfg, task, root=None, simulated=False):
     else:
         env = {"KINGDOM_ROOT": str(root), "KINGDOM_TASK": str(task["id"]), "KINGDOM_ROLE": task["role"],
                "KINGDOM_ROUTES": json.dumps(routes), "KINGDOM_LANG": cfg.get("language", "en")}
+        env.update(commit_identity(c, cfg, task, cwd))
         prompt = task["brief"] + (t(cfg, "chat") if task["chat"] else "") + \
             t(cfg, "footer", id=task["id"], routes=", ".join(routes) or "-")
         role_cfg = cfg["roles"][task["role"]]
@@ -335,6 +351,18 @@ def execute(c, cfg, task, root=None, simulated=False):
             stop.set()
     finish(c, task["id"], "blocked" if error else "done", text, cost, "error" if error else None)
     after_task(c, cfg, dict(c.execute("SELECT * FROM tasks WHERE id=?", (task["id"],)).fetchone()), root, simulated)
+
+
+def commit_identity(c, cfg, task, cwd):
+    """If the brief asks for a commit and git has no signature in the building, sign with the kingdom's (only for
+    this task, through git's environment variables: no config is changed) and leave a notice. Returns env vars."""
+    if not guards.asks_commit(task["brief"]) or not doctor.is_repo(cwd) or doctor.identity(cwd):
+        return {}
+    who = cfg.get("git") or dict(zip(("name", "email"), doctor.DEFAULT_IDENTITY))
+    c.execute("INSERT INTO events (date, kind, text) VALUES (?,?,?)",
+              (now(), "notice", t(cfg, "signed", id=task["id"], repo=cwd, who=f"{who['name']} <{who['email']}>")))
+    return {"GIT_AUTHOR_NAME": who["name"], "GIT_AUTHOR_EMAIL": who["email"],
+            "GIT_COMMITTER_NAME": who["name"], "GIT_COMMITTER_EMAIL": who["email"]}
 
 
 def _heartbeat(root, task_id, stop):
@@ -354,6 +382,8 @@ def after_task(c, cfg, task, root=None, simulated=False):
     if key == "guard":
         verdict, lesson = guards.parse_verdict(task["report"])
         orig = c.execute("SELECT * FROM tasks WHERE id=?", (task["reviews"],)).fetchone() if task["reviews"] else None
+        if orig and verdict and orig["verdict"] != "fail":  # a mechanical «not met» stands
+            c.execute("UPDATE tasks SET verdict=? WHERE id=?", (verdict, orig["id"]))
         if orig and verdict == "fail":
             add_fault(c, cfg, root, orig["role"], orig["id"], "review", lesson, "guard")
         elif orig and verdict == "ok" and lesson:  # what worked goes to the playbook (self-teaching)
@@ -365,10 +395,16 @@ def after_task(c, cfg, task, root=None, simulated=False):
     cwd = building_path(cfg, task["building"], root)
     committed = [l for l in guards.git(cwd, "diff", "--name-only", f"{task['base']}..HEAD").splitlines() if l] \
         if task["base"] else []
-    for kind, detail in guards.mechanical(task["report"], committed, json.loads(task["dirty"] or "[]"),
-                                          guards.dirty_files(cwd), json.loads(task["routes"] or "[]"),
-                                          task["cost"], cfg["budget"].get("task_usd"), cfg.get("language", "en")):
+    lang = cfg.get("language", "en")
+    faults = guards.mechanical(task["report"], committed, json.loads(task["dirty"] or "[]"), guards.dirty_files(cwd),
+                               json.loads(task["routes"] or "[]"), task["cost"], cfg["budget"].get("task_usd"), lang,
+                               brief=task["brief"], moved=guards.head(cwd) != task["base"])
+    for kind, detail in faults:
         add_fault(c, cfg, root, task["role"], task["id"], kind, detail, "mechanical")
+    if any(kind == guards.no_commit_kind(lang) for kind, _ in faults):
+        # Asked for a commit, made none: not met, no model needed (and no tokens spent on a review).
+        c.execute("UPDATE tasks SET verdict='fail' WHERE id=?", (task["id"],))
+        return
     guard = roles.id_for(cfg, "guard")
     if guard in cfg["roles"]:
         model = guards.pick_model(task["model"], cfg.get("guards", {}).get("models"))
@@ -399,7 +435,17 @@ def director_tick(c, cfg, when=None):
         return None
     meta_set(c, "director_last", when.isoformat(timespec="seconds"))
     meta_set(c, "director_last_id", c.execute("SELECT COALESCE(MAX(id),0) FROM tasks").fetchone()[0])
-    return add_task(c, cfg, kingdom_building(cfg) or next(iter(cfg["buildings"])), king, t(cfg, "director"))
+    recent = recent_lines(c, cfg, exclude_role=king)
+    brief = t(cfg, "director") + (t(cfg, "recent", rows="\n".join(recent)) if recent else "")
+    return add_task(c, cfg, kingdom_building(cfg) or next(iter(cfg["buildings"])), king, brief)
+
+
+def recent_lines(c, cfg, n=10, exclude_role=None):
+    """One line per finished task, newest first, with its guard verdict: what the king reads before planning."""
+    rows = c.execute("SELECT * FROM tasks WHERE status IN ('done','blocked') AND role!=? AND chat=0 "
+                     "AND reviews IS NULL ORDER BY id DESC LIMIT ?", (exclude_role or "", n))
+    return [f"#{r['id']} {r['building']}/{r['role']} {r['status']} · {verdict_word(cfg, r['verdict'])} · "
+            f"{' '.join(r['brief'].split())[:70]}" for r in rows]
 
 
 def proposals_file(cfg):
@@ -685,11 +731,18 @@ def health_ops():
 
 
 # ---------------------------------------------------------------- CLI
-def print_tasks(c, all_=False):
-    q = "SELECT * FROM tasks " + ("" if all_ else "WHERE status IN ('pending','running','blocked') ") + \
-        "ORDER BY id DESC LIMIT 30"
-    for r in c.execute(q):
-        print(f"#{r['id']:<4} {r['status']:<8} {r['building']}/{r['role']:<13} {r['cost']:.3f}$  {' '.join(r['brief'].split())[:70]}")
+def print_tasks(c, cfg, all_=False, n=10, out=print):
+    """The last `n` tasks plus every open one (all of them with --todas), with the guard's verdict."""
+    q = "SELECT * FROM tasks " + ("" if all_ else "WHERE status IN ('pending','running') OR id IN "
+                                  "(SELECT id FROM tasks ORDER BY id DESC LIMIT ?) ") + "ORDER BY id DESC"
+    rows = c.execute(q, () if all_ else (n,)).fetchall()
+    for r in rows:
+        verdict = verdict_word(cfg, r["verdict"]) if r["status"] in ("done", "blocked") and not r["reviews"] else ""
+        out(f"#{r['id']:<4} {r['status']:<8} {verdict:<12} {r['building']}/{r['role']:<13} {r['cost']:.3f}$  "
+            f"{' '.join(r['brief'].split())[:70]}")
+    if rows and not all_:
+        out(t(cfg, "tasks_hint", n=n))
+    return len(rows)
 
 
 def cli_proposals(c, cfg, a, ask=input):
@@ -806,8 +859,9 @@ def run_command(argv=None):
     cmd = ALIASES.get(a.cmd, a.cmd)
     if cmd == "comprobar":
         ok, text = doctor.report(lang_guess())
-        print(text)
-        return 0 if ok else 1
+        unsigned = doctor.missing_identity(load_config(), ROOT, lang_guess()) if config_path().exists() else []
+        print("\n".join([text, *unsigned]))
+        return 0 if ok and not unsigned else 1
     if cmd == "init":
         import wizard
         answers = json.loads(Path(a.answers).read_text(encoding="utf-8")) if a.answers else None
@@ -825,7 +879,7 @@ def run_command(argv=None):
             tid = add_task(c, cfg, a.building, a.role, a.brief, a.routes, a.priority)
             print(t(cfg, "queued", id=tid, building=a.building, role=a.role))
         elif cmd == "tareas":
-            print_tasks(c, a.all)
+            print_tasks(c, cfg, a.all)
         elif cmd == "servir":
             serve(ROOT, a.simulated, not a.no_web, a.exit_idle, a.port, open_browser=a.open)
         elif cmd == "noche":

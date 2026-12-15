@@ -1,7 +1,8 @@
 """Guards: every finished task is checked twice.
 
 1. Mechanical checks, free and instant (`mechanical`): files outside the task's routes, code without its doc,
-   uncommitted work, report too long, task over its spend cap.
+   uncommitted work, a brief that asks for a commit with HEAD unchanged (`no_commit`, «sin_commit» in Spanish:
+   the task is "not met" before any model looks at it), report too long, task over its spend cap.
 2. A model review (`review_prompt` + `parse_verdict`) run by the guard role with a model *different from the
    author's* (`pick_model`), so a model does not grade its own blind spots.
 Every fault becomes a lesson in the author's role file (see lessons.py).
@@ -13,6 +14,8 @@ from pathlib import Path
 CODE = (".py", ".js", ".ts", ".mjs", ".sh", ".bat", ".go", ".rs", ".java", ".kt", ".rb", ".php", ".c", ".cpp")
 DOC = (".md", ".rst", ".txt")
 MAX_REPORT_LINES = 10
+ASKS_COMMIT = re.compile(r"\bcommit", re.I)  # commit, commitea, commits, commitear...
+NEGATION = re.compile(r"\b(?:no|nunca|jam[aá]s|sin|ni|not|never|without|don'?t|dont)\b", re.I)
 VERDICT = re.compile(r"^\W*(?:VEREDICTO|VERDICT)\s*:\s*(OK|FALLA|FAIL)\b\s*:?\s*(.*)$", re.I | re.M)
 
 
@@ -42,11 +45,29 @@ def within(path, routes):
     return any(path == r.strip("/") or path.startswith(r.strip("/") + "/") for r in routes if r.strip("/"))
 
 
-def mechanical(report, committed, dirty_before, dirty_after, routes, cost, cap, lang="en"):
-    """Pure checks. `committed` = files in the task's commits; `dirty_*` = uncommitted files before/after.
-    Returns [(type, detail)]."""
+def asks_commit(brief):
+    """True if the brief asks for a commit; a mention negated earlier in its clause («no ... ni hagas commits») does not.
+    Clauses split on . ; : , ! ? and new lines, so «No toques README y haz commit» is missed: a missed «no commit»
+    costs less than a false one (found by the first real run, fixed by that kingdom's own improver, task #6)."""
+    for m in ASKS_COMMIT.finditer(brief or ""):
+        clause = re.split(r"[.;:,!?\n]", brief[:m.start()])[-1]
+        if not NEGATION.search(clause):
+            return True
+    return False
+
+
+def no_commit_kind(lang="en"):
+    return "sin_commit" if lang == "es" else "no_commit"
+
+
+def mechanical(report, committed, dirty_before, dirty_after, routes, cost, cap, lang="en", brief="", moved=True):
+    """Pure checks. `committed` = files in the task's commits; `dirty_*` = uncommitted files before/after;
+    `moved` = HEAD changed during the task (base != HEAD). Returns [(type, detail)]."""
     es = lang == "es"
     faults = []
+    if asks_commit(brief) and not moved:
+        faults.append((no_commit_kind(lang), "El encargo pedía un commit y HEAD no cambió: no cumplido." if es
+                       else "The brief asked for a commit and HEAD did not move: not met."))
     routes = routes or []
     outside = [f for f in committed if not within(f, routes)]
     if outside:

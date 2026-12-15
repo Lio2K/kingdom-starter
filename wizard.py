@@ -6,15 +6,19 @@
   .claude/agents/<role>.md           one file per chosen role (lessons are kept on --rehacer)
   .claude/settings.json              the brakes hook (other settings are kept)
   .claude/skills/rey/SKILL.md        the /rey skill: turns a Claude Code chat into the king
+  <building>/.git/config             user.name / user.email for the kingdom's commits, only in adopted git
+                                     buildings that have none of their own (the global git config is never touched)
 
 `run(..., answers={...})` skips the questions (used by tests and demo.sh): missing answers take the default.
 """
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
+import doctor
 import lessons
 import roles
 
@@ -25,7 +29,7 @@ Q = {
     "es": {"intro": "\n👑  Vamos a montar tu reino. Si no sabes qué poner, pulsa Enter: vale lo que va entre "
                     "corchetes.\n",
            "exists": "Ya hay un reino en esta carpeta. Para volver a contestar: python3 kingdom.py init --rehacer",
-           "mode": "¿Modo fácil (3 preguntas y lo demás de serie) o experto (todas las opciones)? f = fácil, "
+           "mode": "¿Modo fácil (4 preguntas y lo demás de serie) o experto (todas las opciones)? f = fácil, "
                    "e = experto",
            "name": "¿Cómo se llama tu reino? (ej.: Taller de Ana)",
            "king": "¿Cómo se llama el rey, el agente que reparte el trabajo? (ej.: Arturo)",
@@ -41,6 +45,10 @@ Q = {
            "models": "¿Usar los modelos recomendados (Sonnet casi siempre, Haiku para lo sencillo)? s/n",
            "model_of": "  Modelo de {role} (sonnet / haiku / opus)",
            "workers": "¿Cuántos agentes trabajan a la vez? (1 a 8; más es más rápido y gasta más)",
+           "git": "¿Con qué nombre y correo firman los commits del reino? Se guarda solo en tus proyectos, no en "
+                  "tu git (ej.: Ana <ana@correo.com>)",
+           "e_git": "escribe un nombre y un correo así: Ana <ana@correo.com>",
+           "git_set": "  (firma de los commits «{who}» puesta en: {where})",
            "ntfy": "Avisos al móvil con la app gratuita ntfy: inventa un nombre de canal (ej.: reino-ana-7; "
                    "Enter = sin avisos)",
            "e_number": "pon un número mayor que 0, por ejemplo 20", "e_task": "no puede ser más que el límite "
@@ -55,7 +63,7 @@ Q = {
     "en": {"intro": "\n👑  Let's set up your kingdom. Not sure what to type? Press Enter: the value in brackets "
                     "is fine.\n",
            "exists": "There is a kingdom in this folder already. To answer again: python3 kingdom.py init --redo",
-           "mode": "Easy mode (3 questions, the rest by default) or expert (every option)? e = easy, x = expert",
+           "mode": "Easy mode (4 questions, the rest by default) or expert (every option)? e = easy, x = expert",
            "name": "What is your kingdom called? (e.g. Ann's Workshop)",
            "king": "What is the king called, the agent that hands out the work? (e.g. Arthur)",
            "purpose": "What do you want it for? Type the number",
@@ -69,6 +77,10 @@ Q = {
            "models": "Use the recommended models (Sonnet mostly, Haiku for simple jobs)? y/n",
            "model_of": "  Model for {role} (sonnet / haiku / opus)",
            "workers": "How many agents work at the same time? (1 to 8; more is faster and spends more)",
+           "git": "Which name and e-mail sign the kingdom's commits? Saved in your projects only, not in your git "
+                  "(e.g. Ann <ann@mail.com>)",
+           "e_git": "type a name and an e-mail like this: Ann <ann@mail.com>",
+           "git_set": "  (commit signature '{who}' set in: {where})",
            "ntfy": "Phone alerts with the free ntfy app: make up a channel name (e.g. ann-kingdom-7; Enter = "
                    "no alerts)",
            "e_number": "type a number above 0, for example 20", "e_task": "it cannot be more than the weekly "
@@ -237,6 +249,8 @@ def collect(asker, previous=None):
 
     all_keys = roles.required_keys() + chosen
     models = {k: roles.CATALOG[k]["model"] for k in all_keys}
+    if easy:  # the empty-queue king is the most frequent turn: haiku is enough; sonnet if the owner picks it
+        models["king"] = "haiku"
     prev_models = {r["key"]: r["model"] for r in prev.get("roles", {}).values()}
     models.update({k: m for k, m in prev_models.items() if k in models})
 
@@ -270,8 +284,21 @@ def collect(asker, previous=None):
     prev_topic = (prev.get("notify") or {}).get("ntfy_topic", "")
     topic = prev_topic if easy else asker("ntfy_topic", q["ntfy"], prev_topic, topic_check)
 
+    def git_check(v):
+        if isinstance(v, dict):  # answer files may give {"name": ..., "email": ...}
+            v = f"{v.get('name', '')} <{v.get('email', '')}>"
+        try:
+            name, email = doctor.parse_identity(v)
+        except ValueError:
+            raise ValueError(q["e_git"])
+        return {"name": name, "email": email}
+    prev_git = prev.get("git") or {}
+    default_git = (f"{prev_git['name']} <{prev_git['email']}>" if prev_git.get("email")
+                   else "{} <{}>".format(*doctor.DEFAULT_IDENTITY))
+    git_id = asker("git", q["git"], default_git, git_check)
+
     return {
-        "version": 1, "name": name, "king": king, "language": lang, "purpose": purpose, "mode": mode,
+        "version": 1, "git": git_id, "name": name, "king": king, "language": lang, "purpose": purpose, "mode": mode,
         "roles": {roles.role_id(k, lang): {"key": k, "model": models[k]} for k in all_keys},
         "buildings": buildings,
         "budget": {"weekly_usd": weekly, "task_usd": task_cap},
@@ -350,6 +377,22 @@ def write(root, cfg):
     return kept
 
 
+def set_identity(root, cfg):
+    """Put the kingdom's commit signature in every adopted git building that has none of its own (its own
+    .git/config only: never --global). Returns the paths changed."""
+    who = cfg.get("git") or dict(zip(("name", "email"), doctor.DEFAULT_IDENTITY))
+    done = []
+    for b in cfg.get("buildings", {}).values():
+        p = Path(b["path"]).expanduser()
+        p = p if p.is_absolute() else (Path(root) / p).resolve()
+        if not p.is_dir() or not doctor.is_repo(p) or doctor.identity(p, local=True):
+            continue
+        for key in ("name", "email"):
+            subprocess.run(["git", "-C", str(p), "config", f"user.{key}", who[key]], capture_output=True)
+        done.append(str(p))
+    return done
+
+
 def run(root, redo=False, answers=None, ask=input, out=print):
     root = Path(root)
     cfg_file = root / "kingdom.json"
@@ -361,6 +404,9 @@ def run(root, redo=False, answers=None, ask=input, out=print):
     cfg = collect(Asker(answers, ask, out), previous if redo else None)
     kept = write(root, cfg)
     q = Q[cfg["language"]]
+    signed = set_identity(root, cfg)
+    if signed:
+        out(q["git_set"].format(who=f"{cfg['git']['name']} <{cfg['git']['email']}>", where=", ".join(signed)))
     out(q["done"].format(name=cfg["name"]))
     if kept:
         out(q["kept"].format(n=kept))

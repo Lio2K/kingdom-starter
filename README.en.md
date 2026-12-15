@@ -32,10 +32,10 @@ You never have to open a terminal.
 1. **Install the two programs it uses:** [Python](https://www.python.org/downloads/) (tick *Add python.exe to PATH* on Windows) and [Claude Code](https://docs.anthropic.com/en/docs/claude-code/setup) (log in once).
 2. **Download this project** (green *Code* button → *Download ZIP*) and unzip it.
 3. **Double click `instalar.bat`** on Windows, or run `bash instalar.sh` on macOS and Linux. It checks everything; if something is missing it tells you, in plain words, where to get it.
-4. **Answer 3 questions:** a name, what you want it for, and how many tokens it may spend per week. Press Enter to accept any suggestion.
+4. **Answer 4 questions:** a name, what you want it for, how many tokens it may spend per week, and which name and e-mail sign the commits (`Kingdom <kingdom@localhost>` by default; saved in your projects only, never in your global git, and without it git refuses to commit). Press Enter to accept any suggestion.
 5. **The web opens by itself.** From there you talk to the king, change helpers, models and limits with buttons, and answer the king's proposals. No files to edit.
 
-<img src="assets/steps.en.svg" width="100%" alt="1 double click · 2 three questions · 3 talk to the king">
+<img src="assets/steps.en.svg" width="100%" alt="1 double click · 2 four questions · 3 talk to the king">
 
 Pick a ready-made kingdom in question 2:
 
@@ -44,7 +44,7 @@ Pick a ready-made kingdom in question 2:
 | **Crazy-ideas factory** | trying odd ideas fast and keeping the ones that hold up | researcher, analyst, developer, writer, tester |
 | **Study and learning** | learning a subject with plans, summaries and review questions | tutor, researcher, librarian |
 | **Content creator** | articles, scripts, videos or a blog in your voice | writer, designer, marketer, researcher |
-| **Software project** | an app, a website or a game with tests and small commits | developer, reviewer, tester, librarian, improver |
+| **Software project** | an app, a website or a game with tests (unittest, or pytest if the repo already uses it) and small commits | developer, reviewer, tester, librarian, improver |
 
 Each template writes its own mission into the constitution. If something fails, the kingdom says what happened and how to fix it (for example: *"Claude Code is missing: install it from … and run the installer again"*), never a wall of code. `python3 kingdom.py check` runs the same checks any time.
 
@@ -66,14 +66,14 @@ Some proposals come from simple rules (no AI, no tokens): a Haiku role with 3+ f
 
 Every task leaves something learnt:
 
-- **Faults become lessons.** A mechanical guard (files outside the task, code without its doc, work left uncommitted, task over its cap) and a review by a **different model** than the author. Each fault is a one-line lesson in that role's file (max 5, oldest out), read on its next run.
+- **Faults become lessons.** A mechanical guard (files outside the task, code without its doc, work left uncommitted, task over its cap, and `no_commit`: if the brief asks for a commit and HEAD did not move, the task is "not met" without paying for a review) and a review by a **different model** than the author. Each fault is a one-line lesson in that role's file (max 5, oldest out), read on its next run.
 - **What worked goes to the playbook.** A guard can end with `VERDICT: OK: <trick>`; the trick lands in the *What worked* section of `PLAYBOOK.md`.
 - **Every change is measured, and undone if it got worse.** The auditor compares cost and faults per task before and after each change (`python3 kingdom.py measure <role> <date|commit>`). If faults or cost went up, it undoes the change by itself and tells you.
 - `health.py` runs every 5 minutes and cures without AI: stuck tasks, broken role files, the weekly pause, leftovers.
 
 ## Autonomous
 
-When the queue empties and something new finished, the **king** plans the next step without being asked, at most 3 tasks per turn, and only asks you about what is public or cannot be undone. The token limit and the brakes always apply.
+When the queue empties and something new finished, the **king** reads the latest tasks with their verdict (ok, not met or not reviewed; the same ones `kingdom.py tasks` shows, the whole history with `--all`) and plans the next step without being asked, at most 3 tasks per turn, and only asks you about what is public or cannot be undone. The token limit and the brakes always apply.
 
 **Night mode** works while you sleep:
 
@@ -91,11 +91,11 @@ You need Python 3.10+, git and Claude Code (`claude` in your PATH, logged in).
 ```bash
 git clone https://github.com/Lio2K/kingdom-starter my-kingdom && cd my-kingdom
 bash demo.sh en                 # optional: a throwaway kingdom in /tmp, simulated, zero tokens
-python3 kingdom.py init         # easy mode (3 questions) or expert mode (everything)
+python3 kingdom.py init         # easy mode (4 questions) or expert mode (everything)
 python3 kingdom.py serve --open # the workers + the web at http://127.0.0.1:8777
 ```
 
-<img src="assets/demo.en.svg" width="100%" alt="Animated demo: installer, three questions, the queue at work, a guard's lesson, night mode">
+<img src="assets/demo.en.svg" width="100%" alt="Animated demo: installer, four questions, the queue at work, a guard's lesson, night mode">
 
 Expert mode also asks the king's name, which helpers to hire, projects to adopt as buildings, the cap per task, the model per role, agents in parallel and phone alerts. It writes `kingdom.json`, `CONSTITUTION.md` (`CONSTITUCION.md` in Spanish), `PLAYBOOK.md`, `.claude/agents/<role>.md`, the brakes in `.claude/settings.json` and the `/rey` skill. All plain text.
 
@@ -119,7 +119,7 @@ flowchart LR
 
 | Role | Default model | What it does |
 | --- | --- | --- |
-| **king** *(always)* | Sonnet | The director. Plans the next step and proposes changes. |
+| **king** *(always)* | Sonnet (Haiku in easy mode) | The director. Plans the next step and proposes changes. |
 | **guard** *(always)* | Haiku | Reviews every finished task with a different model than its author. |
 | **auditor** *(always)* | Sonnet | Prunes lessons, measures changes and proposes playbook lines. |
 | developer | Sonnet | Writes and fixes code with tests, in small commits. |
