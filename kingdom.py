@@ -7,6 +7,8 @@
     python3 kingdom.py proponer             # SELF-CUSTOMIZING: the king's proposals, answered with a yes
     python3 kingdom.py medir <role> <date>  # SELF-TEACHING: cost and faults per task before and after a change
     python3 kingdom.py noche                # AUTONOMOUS: work until morning with a cap, then a summary
+    python3 kingdom.py evaluar <path>       # READ-ONLY: what an existing setup would adopt and what would clash
+    python3 kingdom.py integrar <path>      # module by module: what each adds to your setup; --plan for an AI
 
 Every command also has an English alias (task, tasks, serve --simulated, propose, measure, night, check...).
 Standard library only. MIT licence, by Lio2K.
@@ -34,6 +36,7 @@ import guards  # noqa: E402
 import health  # noqa: E402
 import learning  # noqa: E402
 import lessons  # noqa: E402
+import modules  # noqa: E402
 import night  # noqa: E402
 import proposals  # noqa: E402
 import roles  # noqa: E402
@@ -78,7 +81,8 @@ TEXT = {
                      "nada; si hace falta, repite el encargo con su lección):\n{rows}",
            "verdicts": {"ok": "ok", "fail": "no cumplido", None: "sin revisar"},
            "signed": "Tarea #{id}: {repo} no tenía firma para los commits; se usa la del reino ({who}).",
-           "tasks_hint": "(las últimas {n}; el historial entero con --todas)"},
+           "tasks_hint": "(las últimas {n}; el historial entero con --todas)",
+           "module_off": "El módulo «{name}» está desactivado en kingdom.json (modules)."},
     "en": {"no_config": "No kingdom yet. Run: python3 kingdom.py init",
            "queued": "Task #{id} queued ({building}/{role}).",
            "director": "The queue is empty. Look at what finished (python3 kingdom.py tasks --all) and queue the "
@@ -102,7 +106,8 @@ TEXT = {
                      "anything; if needed, queue it again with its lesson):\n{rows}",
            "verdicts": {"ok": "ok", "fail": "not met", None: "not reviewed"},
            "signed": "Task #{id}: {repo} had no commit signature; using the kingdom's ({who}).",
-           "tasks_hint": "(the last {n}; the whole history with --all)"},
+           "tasks_hint": "(the last {n}; the whole history with --all)",
+           "module_off": "Module «{name}» is off in kingdom.json (modules)."},
 }
 
 
@@ -236,7 +241,7 @@ def finish(c, task_id, status, report, cost, error=None):
 def add_fault(c, cfg, root, role, task, kind, detail, origin):
     c.execute("INSERT INTO faults (date, role, task, type, detail, origin) VALUES (?,?,?,?,?,?)",
               (now(), role, task, kind, detail, origin))
-    if roles.key_of(role, cfg) != "guard":  # a guard's own mistakes are handled by the auditor
+    if roles.key_of(role, cfg) != "guard" and modules.on(cfg, "lessons"):  # guard's own: the auditor's job
         lessons.add(role_file(root, role), kind, task or 0, detail)
 
 
@@ -262,7 +267,7 @@ def import_brake_faults(c, cfg, root=None):
 def notify(c, cfg, title, text="", send=True):
     c.execute("INSERT INTO events (date, kind, text) VALUES (?,?,?)", (now(), "notice", f"{title}: {text}"[:500]))
     topic = (cfg.get("notify") or {}).get("ntfy_topic")
-    if not (send and topic) or os.environ.get("KINGDOM_NO_NOTIFY"):
+    if not (send and topic and modules.on(cfg, "notify")) or os.environ.get("KINGDOM_NO_NOTIFY"):
         return False
     server = (cfg.get("notify") or {}).get("server", "https://ntfy.sh").rstrip("/")
     try:
@@ -390,7 +395,7 @@ def after_task(c, cfg, task, root=None, simulated=False):
             proposals.add_worked(Path(root or ROOT) / "PLAYBOOK.md", f"{lesson} (#{orig['id']}, {orig['role']})",
                                  cfg.get("language", "en"))
         return
-    if key in ("king", "auditor"):
+    if key in ("king", "auditor") or not modules.on(cfg, "guards"):
         return
     cwd = building_path(cfg, task["building"], root)
     committed = [l for l in guards.git(cwd, "diff", "--name-only", f"{task['base']}..HEAD").splitlines() if l] \
@@ -423,7 +428,7 @@ def director_tick(c, cfg, when=None):
     Also every `director.idle_hours` even without news. Returns the new task id or None."""
     d = cfg.get("director", {})
     king = roles.id_for(cfg, "king")
-    if not d.get("enabled", True) or king not in cfg.get("roles", {}) or not queue_empty(c) \
+    if not d.get("enabled", True) or not modules.on(cfg, "king") or king not in cfg.get("roles", {}) or not queue_empty(c) \
             or not budget_ok(c, cfg, when) or meta_get(c, "paused") or night.over(c, meta_get):
         return None
     when = when or datetime.now()
@@ -463,19 +468,23 @@ def auditor_tick(c, cfg, root=None, when=None, force=False):
         return None
     meta_set(c, "auditor_last", when.isoformat(timespec="seconds"))
     # Self-teaching: keep or undo every change that has enough tasks after it; then look for new proposals.
-    learning.review_changes(c, cfg, root or ROOT, lambda text: notify(c, cfg, "Learning", text), when)
-    proposals.observe(c, cfg, root or ROOT, when)
+    lessons_on, proposals_on = modules.on(cfg, "lessons"), modules.on(cfg, "proposals")
+    if lessons_on:
+        learning.review_changes(c, cfg, root or ROOT, lambda text: notify(c, cfg, "Learning", text), when)
+    if proposals_on:
+        proposals.observe(c, cfg, root or ROOT, when)
     cfg = load_config(root)
     stale = int(cfg.get("auditor", {}).get("stale_days", 30))
     since = (when - timedelta(days=stale)).isoformat(timespec="seconds")
-    for role in cfg.get("roles", {}):
+    for role in cfg.get("roles", {}) if lessons_on else ():
         recent = {r["type"] for r in c.execute("SELECT type FROM faults WHERE role=? AND date>=?", (role, since))}
         removed = lessons.prune(role_file(root, role), recent, stale, today=when.date())
         if removed:
             c.execute("INSERT INTO events (date, kind, text) VALUES (?,?,?)",
                       (now(), "audit", f"{role}: -{len(removed)} lessons"))
     auditor, home = roles.id_for(cfg, "auditor"), kingdom_building(cfg)
-    if auditor not in cfg.get("roles", {}) or not home or not budget_ok(c, cfg, when):
+    if not (lessons_on or proposals_on) or auditor not in cfg.get("roles", {}) or not home \
+            or not budget_ok(c, cfg, when):
         return None
     return add_task(c, cfg, home, auditor, t(cfg, "auditor", file=proposals_file(cfg)), routes=[proposals_file(cfg)],
                     priority=-1)
@@ -602,6 +611,8 @@ def make_handler(root, simulated, port=None):
                 lang = cfg.get("language", "en")
                 path = self.path.split("?")[0]
                 if path == "/api/chat":
+                    if not modules.on(cfg, "king"):
+                        return self._json(409, {"error": "module off: king"})
                     text = " ".join(str(body.get("text", "")).split())[:2000]
                     king = roles.id_for(cfg, "king")
                     tid = add_task(c, cfg, kingdom_building(cfg) or next(iter(cfg["buildings"])), king, text,
@@ -655,6 +666,10 @@ def serve(root=None, simulated=False, web=True, exit_when_idle=False, port=None,
     """Workers, the web and the king's loop. `until` (datetime) = night mode: stop then, even if work is left."""
     root = Path(root or ROOT)
     cfg = load_config(root)
+    if not modules.on(cfg, "queue"):
+        print(t(cfg, "module_off", name="queue"), flush=True)
+        return
+    web = web and modules.on(cfg, "web")
     if not simulated and not shutil.which("claude"):
         raise FileNotFoundError(errno.ENOENT, "claude", "claude")
     c = connect(root)
@@ -672,7 +687,7 @@ def serve(root=None, simulated=False, web=True, exit_when_idle=False, port=None,
     try:
         while not stop.is_set():
             cfg = load_config(root)
-            if time.time() - last_health > (5 if simulated else 300):
+            if modules.on(cfg, "doctor") and time.time() - last_health > (5 if simulated else 300):
                 for line in health.run_all(c, cfg, root, ops=health_ops()):
                     print("health:", line, flush=True)
                 last_health = time.time()
@@ -701,7 +716,11 @@ def run_night(root=None, until="08:00", cap=None, simulated=False, web=True, por
               when=None):
     """Night mode: the king keeps the queue full until `until` or until tonight's cap is spent; then the summary."""
     root = Path(root or ROOT)
-    cfg, c = load_config(root), connect(root)
+    cfg = load_config(root)
+    if not modules.on(cfg, "night"):
+        print(t(cfg, "module_off", name="night"), flush=True)
+        return None
+    c = connect(root)
     when = when or datetime.now()
     end = night.end_time(until, when)
     left = max(0.0, float(cfg["budget"]["weekly_usd"]) - week_spend(c, when))
@@ -825,13 +844,20 @@ def build_parser():
     p.add_argument("--minutos", "--minutes", dest="minutes", type=int, default=30)
     p = sub.add_parser("cancelar", aliases=["cancel"])
     p.add_argument("id", type=int)
+    p = sub.add_parser("evaluar", aliases=["assess"], help="read-only: what would be adopted and what would clash")
+    p.add_argument("path")
+    sub.add_parser("quitar", aliases=["uninstall"], help="undo .claude/ changes made by init (restores the .bak)")
+    p = sub.add_parser("integrar", aliases=["integrate"], help="module by module: what each adds to your setup")
+    p.add_argument("path")
+    p.add_argument("--plan", action="store_true", help="no questions: JSON + Markdown for an AI to ask the human")
     return ap
 
 
 ALIASES = {"task": "tarea", "tasks": "tareas", "serve": "servir", "spend": "gasto", "faults": "faltas",
            "lessons": "lecciones", "health": "salud", "audit": "auditar", "pause": "pausa", "resume": "seguir",
            "ok-publish": "ok-publicar", "cancel": "cancelar", "propose": "proponer", "measure": "medir",
-           "night": "noche", "check": "comprobar"}
+           "night": "noche", "check": "comprobar", "assess": "evaluar", "uninstall": "quitar",
+           "integrate": "integrar"}
 
 
 def lang_guess():
@@ -858,10 +884,20 @@ def run_command(argv=None):
     a = build_parser().parse_args(argv)
     cmd = ALIASES.get(a.cmd, a.cmd)
     if cmd == "comprobar":
+        if config_path().exists() and not modules.on(load_config(), "doctor"):
+            print(t(load_config(), "module_off", name="doctor"))
+            return 1
         ok, text = doctor.report(lang_guess())
         unsigned = doctor.missing_identity(load_config(), ROOT, lang_guess()) if config_path().exists() else []
         print("\n".join([text, *unsigned]))
         return 0 if ok and not unsigned else 1
+    if cmd == "evaluar":  # read-only, works before init
+        import assess
+        print("\n".join(assess.assess(a.path, lang_guess())))
+        return 0
+    if cmd == "integrar":  # asks module by module; --plan only prints (for an AI to ask the human)
+        modules.cli(ROOT, a.path, lang_guess(), a.plan)
+        return 0
     if cmd == "init":
         import wizard
         answers = json.loads(Path(a.answers).read_text(encoding="utf-8")) if a.answers else None
@@ -869,10 +905,22 @@ def run_command(argv=None):
             answers = {**(answers or {}), "purpose": a.template}
         wizard.run(ROOT, redo=a.redo, answers=answers)
         return 0
+    if cmd == "quitar":
+        import wizard
+        undone = modules.undo(ROOT)  # an `integrar` install: undo exactly that
+        if undone is not None:
+            print("\n".join(undone + [wizard.UNINSTALL[lang_guess()]["un_rest"]]))
+            return 0
+        print("\n".join(wizard.uninstall(ROOT, load_config() if config_path().exists() else {})))
+        return 0
     if not config_path().exists():
         print(doctor.say("no_kingdom", lang_guess()), file=sys.stderr)
         return 1
     cfg = load_config()
+    off = {"tarea": "queue", "servir": "queue", "noche": "night", "proponer": "proposals", "salud": "doctor"}.get(cmd)
+    if off and not modules.on(cfg, off):
+        print(t(cfg, "module_off", name=off), file=sys.stderr)
+        return 1
     c = connect()
     try:
         if cmd == "tarea":

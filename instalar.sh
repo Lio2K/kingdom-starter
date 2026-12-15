@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-step installer for macOS and Linux / Instalador de un paso para macOS y Linux.
-# Checks Python 3.10+, git and Claude Code, explains how to get what is missing, sets up the kingdom (easy mode:
-# 3 questions) and opens the web. Run it with: bash instalar.sh   (or double click it if your system allows).
+# Checks Python 3.10+, git and Claude Code, explains how to get what is missing, sets up the kingdom (first
+# question: from scratch, or integrate what you already have module by module) and opens the web. Run it with: bash instalar.sh   (or double click it if your system allows).
 set -u
 cd "$(dirname "$0")"
 
@@ -55,6 +55,10 @@ say "✓ Claude Code" "✓ Claude Code"
 
 if [ ! -f kingdom.json ]; then
   "$PY" kingdom.py init || exit 1
+fi
+if [ ! -f kingdom.json ]; then  # path B ("I have something") with nothing chosen: nothing to open
+  say "Listo: no he instalado nada. Para volver a empezar: bash instalar.sh" "Done: nothing installed. To start again: bash instalar.sh"
+  exit 0
 fi
 echo
 say "Abriendo la web del reino. Para pararlo: Ctrl+C en esta ventana." "Opening the kingdom's web. To stop it: Ctrl+C in this window."

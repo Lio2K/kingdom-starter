@@ -22,6 +22,8 @@ Thanks for helping! *¿Prefieres español? Escribe en español, se contesta igua
 | `doctor.py` | Plain-language errors with their fix, and `kingdom.py check` |
 | `instalar.bat` / `instalar.sh` | One-step installers for Windows and macOS/Linux |
 | `wizard.py` | `init`: the interactive setup and the files it generates |
+| `assess.py` | `evaluar`/`assess`: read-only report on an existing setup (adopt / clash / coexist); must never write |
+| `AGENTS.md` / `CLAUDE.md` | The project explained for another AI: architecture, files, guarantees with their tests, limits, adopting it |
 | `roles.py` | Role catalog (ids, models, tools, instructions in es/en) |
 | `guards.py` | Mechanical checks and guard review helpers |
 | `lessons.py` | Lessons in role files: add, dedupe, cap, prune |
