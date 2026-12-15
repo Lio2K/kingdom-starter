@@ -174,8 +174,8 @@ class InstallersAndWordingTest(unittest.TestCase):
                 self.assertIsNone(words.search(f.read_text(encoding="utf-8")), f)
 
     def test_readmes_have_the_three_pillars_and_no_code_section(self):
-        en = (ROOT / "README.md").read_text(encoding="utf-8")
-        es = (ROOT / "README.es.md").read_text(encoding="utf-8")
+        en = (ROOT / "README.en.md").read_text(encoding="utf-8")
+        es = (ROOT / "README.md").read_text(encoding="utf-8")
         for needle in ("Self-customizing", "Self-teaching", "Autonomous", "No coding needed", "crazy ideas"):
             self.assertIn(needle, en)
         for needle in ("Autocustomizable", "Autodidacta", "Autónomo", "Sin saber programar", "ideas locas"):
