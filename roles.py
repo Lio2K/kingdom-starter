@@ -3,6 +3,7 @@
 Each role becomes a Claude Code agent file in `.claude/agents/<id>.md`. The id is localized (es/en), the
 `key` is stable and is what the code uses. Edit the generated files freely: `init --rehacer` keeps lessons.
 """
+from pathlib import Path
 
 SONNET, HAIKU = "sonnet", "haiku"
 READ_ONLY = "Read, Grep, Glob, Bash"
@@ -245,14 +246,32 @@ def required_keys():
     return [k for k, v in CATALOG.items() if v.get("required")]
 
 
-def render(key, lang, model, cfg, lessons=()):
-    """Text of `.claude/agents/<id>.md` for a role."""
+def is_ours(path):
+    """True if the agent file was written by the kingdom (it carries the lessons hint), or does not exist."""
+    p = Path(path)
+    if not p.exists():
+        return True
+    text = p.read_text(encoding="utf-8", errors="replace")
+    return any(h in text for h in LESSONS_HINT.values())
+
+
+def free_id(agents, rid):
+    """`rid`, or `kingdom-<rid>` if `.claude/agents/<rid>.md` is someone else's agent: never overwrite it."""
+    agents = Path(agents)
+    for cand in (rid, f"kingdom-{rid}", *(f"kingdom-{rid}-{n}" for n in range(2, 10))):
+        if is_ours(agents / f"{cand}.md"):
+            return cand
+    raise FileExistsError(agents / f"{rid}.md")
+
+
+def render(key, lang, model, cfg, lessons=(), name=None):
+    """Text of `.claude/agents/<id>.md` for a role (`name` if its id was prefixed to avoid a clash)."""
     r = CATALOG[key]
     chosen = PURPOSES[purpose_key(cfg.get("purpose"))]
     purpose = chosen["label"][lang]
     body = r["body"][lang].format(king=cfg.get("king", "King"), kingdom=cfg.get("name", "Kingdom"), purpose=purpose)
     title = cfg.get("king") if key == "king" else r["id"][lang].capitalize()
-    out = (f"---\nname: {r['id'][lang]}\ndescription: {r['desc'][lang]}\nmodel: {model}\ntools: {r['tools']}\n---\n\n"
+    out = (f"---\nname: {name or r['id'][lang]}\ndescription: {r['desc'][lang]}\nmodel: {model}\ntools: {r['tools']}\n---\n\n"
            f"# {title}\n\n{body}\n\n{RULES[lang]}{chosen.get('rule', {}).get(lang, '')}\n{LESSONS_TITLE[lang]}\n{LESSONS_HINT[lang]}\n")
     for i, lesson in enumerate(lessons, 1):
         out += f"{i}. {lesson}\n"

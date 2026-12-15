@@ -3,11 +3,12 @@
   kingdom.json                       every answer, editable by hand afterwards
   CONSTITUCION.md / CONSTITUTION.md  the rules of the kingdom, filled with the answers
   PLAYBOOK.md                        how every task is done (created once, never overwritten)
-  .claude/agents/<role>.md           one file per chosen role (lessons are kept on --rehacer)
-  .claude/settings.json              the brakes hook (other settings are kept)
+  .claude/agents/<role>.md           one file per chosen role (lessons are kept on --rehacer); if an agent of
+                                     yours already has that name, the role is kingdom-<role>.md instead
+  .claude/settings.json              the brakes hook, merged with your PreToolUse hooks (copy: .bak-kingdom)
   .claude/skills/rey/SKILL.md        the /rey skill: turns a Claude Code chat into the king
   <building>/.git/config             user.name / user.email for the kingdom's commits, only in adopted git
-                                     buildings that have none of their own (the global git config is never touched)
+                                     buildings git cannot sign in at all (global included; the global is never touched)
 
 `run(..., answers={...})` skips the questions (used by tests and demo.sh): missing answers take the default.
 """
@@ -20,6 +21,7 @@ from pathlib import Path
 
 import doctor
 import lessons
+import modules
 import roles
 
 HERE = Path(__file__).resolve().parent
@@ -29,6 +31,11 @@ Q = {
     "es": {"intro": "\n👑  Vamos a montar tu reino. Si no sabes qué poner, pulsa Enter: vale lo que va entre "
                     "corchetes.\n",
            "exists": "Ya hay un reino en esta carpeta. Para volver a contestar: python3 kingdom.py init --rehacer",
+           "start": "¿Empiezas de cero o ya tienes agentes o repos montados? a = de cero (todo activado), "
+                    "b = ya tengo algo (eliges módulo a módulo)",
+           "seen": "  En esta carpeta ya hay {what}: te recomiendo b.",
+           "folder": "¿En qué carpeta está lo que ya tienes montado?",
+           "e_start": "escribe a (de cero) o b (ya tengo algo)",
            "mode": "¿Modo fácil (4 preguntas y lo demás de serie) o experto (todas las opciones)? f = fácil, "
                    "e = experto",
            "name": "¿Cómo se llama tu reino? (ej.: Taller de Ana)",
@@ -59,10 +66,16 @@ Q = {
            "e_topic": "solo letras sin tilde, números, - y _", "e_dup": "ese nombre ya está usado",
            "e_mode": "escribe f (fácil) o e (experto)",
            "done": "\n✅  Reino «{name}» listo. Siguiente paso: python3 kingdom.py servir --abrir   (o --simulado "
-                   "para probarlo sin gastar tokens)\n", "kept": "  (se conservan las lecciones de {n} ayudantes)"},
+                   "para probarlo sin gastar tokens)\n", "kept": "  (se conservan las lecciones de {n} ayudantes)",
+           "renamed": "  (ya tenías un agente con su nombre: el reino usa {files} y deja el tuyo intacto)"},
     "en": {"intro": "\n👑  Let's set up your kingdom. Not sure what to type? Press Enter: the value in brackets "
                     "is fine.\n",
            "exists": "There is a kingdom in this folder already. To answer again: python3 kingdom.py init --redo",
+           "start": "Starting from scratch, or do you already have agents or repos set up? a = from scratch "
+                    "(everything on), b = I have something (you pick module by module)",
+           "seen": "  This folder already has {what}: I recommend b.",
+           "folder": "Which folder holds what you already have set up?",
+           "e_start": "type a (from scratch) or b (I have something)",
            "mode": "Easy mode (4 questions, the rest by default) or expert (every option)? e = easy, x = expert",
            "name": "What is your kingdom called? (e.g. Ann's Workshop)",
            "king": "What is the king called, the agent that hands out the work? (e.g. Arthur)",
@@ -91,7 +104,8 @@ Q = {
            "e_topic": "only plain letters, digits, - and _", "e_dup": "that name is taken",
            "e_mode": "type e (easy) or x (expert)",
            "done": "\n✅  Kingdom '{name}' is ready. Next step: python3 kingdom.py serve --open   (or --simulated "
-                   "to try it without spending tokens)\n", "kept": "  (lessons kept for {n} helpers)"},
+                   "to try it without spending tokens)\n", "kept": "  (lessons kept for {n} helpers)",
+           "renamed": "  (you already had an agent with its name: the kingdom uses {files} and leaves yours as it is)"},
 }
 MODES = {"es": {"easy": ("f", "facil", "fácil", "easy"), "expert": ("e", "experto", "expert")},
          "en": {"easy": ("e", "easy", "facil"), "expert": ("x", "expert", "experto")}}
@@ -188,18 +202,56 @@ def ask_buildings(asker, q, previous):
         out[name] = {"path": str(p.resolve()), "description": ""}
 
 
-def collect(asker, previous=None):
-    """Ask everything and return the config dict (nothing is written here)."""
-    prev = previous or {}
+def lang_check(v):
+    v = str(v).lower()[:2]
+    if v not in ("es", "en"):
+        raise ValueError("es / en")
+    return v
 
-    def lang_check(v):
-        v = str(v).lower()[:2]
-        if v not in ("es", "en"):
-            raise ValueError("es / en")
+
+def own_setup(folder, root=HERE):
+    """What of the user's own setup is in `folder` (hooks, .claude/agents, CLAUDE.md); [] if none or if it is
+    the kingdom's own folder (its CLAUDE.md/AGENTS.md are not the user's)."""
+    folder = Path(folder).expanduser().resolve()
+    if folder in (Path(root).resolve(), HERE) or not folder.is_dir():
+        return []
+    have = modules.existing(folder)
+    return ([f"PreToolUse hooks ({len(have['hooks'])})"] if have["hooks"] else []) + \
+        ([f".claude/agents ({len(have['agents'])})"] if have["agents"] else []) + \
+        (["CLAUDE.md"] if "CLAUDE.md" in have["docs"] else [])
+
+
+def ask_start(asker, lang, here, root):
+    """First question: a = from scratch (the usual wizard, every module on), b = integrate what you have.
+    Recommends b when `here` already has hooks, own agents or a CLAUDE.md. Returns ("a", None) or ("b", folder)."""
+    q = Q[lang]
+    seen = own_setup(here, root)
+    if seen:
+        asker.out(q["seen"].format(what=", ".join(seen)))
+
+    def start_check(v):
+        v = str(v).strip().lower()[:1]
+        if v not in ("a", "b"):
+            raise ValueError(q["e_start"])
         return v
-    lang = asker("language", "Idioma / Language (es/en)", prev.get("language", "es"), lang_check)
+    # Answer files (tests, demo.sh) keep path A unless they say "start": "b".
+    start = asker("start", q["start"], "b" if seen and asker.answers is None else "a", start_check)
+    if start == "a":
+        return "a", None
+
+    def folder_check(v):
+        p = Path(str(v)).expanduser()
+        if not str(v).strip() or not p.is_dir():
+            raise ValueError(q["e_path"])
+        return str(p.resolve())
+    return "b", asker("folder", q["folder"], str(Path(here).resolve()) if seen else "", folder_check)
+
+
+def collect(asker, previous=None, lang=None):
+    """Ask everything and return the config dict (nothing is written here). `lang` given = not asked again."""
+    prev = previous or {}
+    lang = lang or asker("language", "Idioma / Language (es/en)", prev.get("language", "es"), lang_check)
     q, d = Q[lang], DEFAULTS[lang]
-    asker.out(q["intro"])
 
     def mode_check(v):
         v = str(v).strip().lower()
@@ -312,6 +364,7 @@ def collect(asker, previous=None):
         "web": prev.get("web", {"port": 8777}),
         "night": prev.get("night", {"until": "08:00", "share": 0.5}),
         "learning": prev.get("learning", {"min_tasks": 3, "worse_faults": 0.25, "worse_cost": 1.3}),
+        **({"modules": prev["modules"]} if prev.get("modules") else {}),
     }
 
 
@@ -345,6 +398,10 @@ def write(root, cfg):
     root = Path(root)
     lang = cfg["language"]
     (root / "state").mkdir(exist_ok=True)
+    agents = root / ".claude" / "agents"
+    agents.mkdir(parents=True, exist_ok=True)
+    # An agent of yours with a role's name is never overwritten: the role takes `kingdom-<id>` instead.
+    cfg["roles"] = {roles.free_id(agents, rid): r for rid, r in cfg["roles"].items()}
     (root / "kingdom.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     const = root / constitution_name(lang)
     if const.exists():
@@ -355,21 +412,16 @@ def write(root, cfg):
     if not playbook.exists():
         playbook.write_text(fill((HERE / "templates" / f"playbook.{lang}.md").read_text(encoding="utf-8"), cfg),
                             encoding="utf-8")
-    agents = root / ".claude" / "agents"
-    agents.mkdir(parents=True, exist_ok=True)
     kept = 0
     for rid, r in cfg["roles"].items():
         f = agents / f"{rid}.md"
         old = lessons.read(f)
         kept += bool(old)
-        f.write_text(roles.render(r["key"], lang, r["model"], cfg, old), encoding="utf-8")
-    settings_file = root / ".claude" / "settings.json"
-    settings = json.loads(settings_file.read_text(encoding="utf-8")) if settings_file.exists() else {}
-    brake = (root / "brakes" / "brake.py").resolve()
-    settings.setdefault("hooks", {})["PreToolUse"] = [{
-        "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob",
-        "hooks": [{"type": "command", "command": f'"{python_cmd()}" "{brake}"'}]}]
-    settings_file.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
+        f.write_text(roles.render(r["key"], lang, r["model"], cfg, old, name=rid), encoding="utf-8")
+    if modules.on(cfg, "brakes"):  # a kingdom.json with "modules": {"brakes": false} gets no hook
+        merge_hook(root / ".claude" / "settings.json", (root / "brakes" / "brake.py").resolve())
+    elif not (root / ".claude" / "settings.json").exists():  # `claude -p --settings` needs the file
+        (root / ".claude" / "settings.json").write_text("{}\n", encoding="utf-8")
     skill = root / ".claude" / "skills" / "rey" / "SKILL.md"
     skill.parent.mkdir(parents=True, exist_ok=True)
     skill.write_text(fill((HERE / "templates" / f"skill-rey.{lang}.md").read_text(encoding="utf-8"), cfg),
@@ -377,15 +429,97 @@ def write(root, cfg):
     return kept
 
 
+BACKUP = ".bak-kingdom"
+
+
+def _is_brake(entry):
+    return any("brake.py" in str(h.get("command", "")) for h in (entry.get("hooks") or []) if isinstance(h, dict))
+
+
+def merge_hook(settings_file, brake):
+    """Add the brake to the PreToolUse hooks of settings.json, keeping the ones already there (a previous brake
+    entry is replaced, so running it twice does not duplicate it). The first time it changes a settings.json that
+    was not the kingdom's, it keeps a copy `settings.json.bak-kingdom` (restored by `restore_settings`)."""
+    settings_file = Path(settings_file)
+    settings = json.loads(settings_file.read_text(encoding="utf-8")) if settings_file.exists() else {}
+    backup = settings_file.with_name(settings_file.name + BACKUP)
+    if settings_file.exists() and not backup.exists():
+        shutil.copy(settings_file, backup)
+    hooks = settings.setdefault("hooks", {})
+    mine = [e for e in hooks.get("PreToolUse") or [] if not (isinstance(e, dict) and _is_brake(e))]
+    hooks["PreToolUse"] = mine + [{
+        "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob",
+        "hooks": [{"type": "command", "command": f'"{python_cmd()}" "{brake}"'}]}]
+    settings_file.parent.mkdir(parents=True, exist_ok=True)
+    settings_file.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
+
+
+def restore_settings(root):
+    """Undo `merge_hook`: put back settings.json.bak-kingdom (or drop the brake entry if there was no file).
+    Returns what it did, for the uninstall message."""
+    settings_file = Path(root) / ".claude" / "settings.json"
+    backup = settings_file.with_name(settings_file.name + BACKUP)
+    if backup.exists():
+        backup.replace(settings_file)
+        return "restored"
+    if settings_file.exists():
+        settings = json.loads(settings_file.read_text(encoding="utf-8"))
+        pre = [e for e in (settings.get("hooks") or {}).get("PreToolUse") or []
+               if not (isinstance(e, dict) and _is_brake(e))]
+        if pre:
+            settings["hooks"]["PreToolUse"] = pre
+        else:
+            (settings.get("hooks") or {}).pop("PreToolUse", None)
+            if settings.get("hooks") == {}:
+                settings.pop("hooks")
+        settings_file.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
+        return "cleaned"
+    return "nothing"
+
+
+# `kingdom.py quitar` / `uninstall` (not questions: they may name files)
+UNINSTALL = {
+    "es": {"un_restored": "Restaurado .claude/settings.json desde settings.json.bak-kingdom.",
+           "un_cleaned": "Quitado el freno de .claude/settings.json (no había copia: el resto se conserva).",
+           "un_nothing": "No hay .claude/settings.json que restaurar.",
+           "un_role": "Borrado .claude/agents/{file} (era del reino).",
+           "un_rest": "Falta: parar servir, borrar la carpeta del reino y, en cada repo donde init dijo que puso la "
+                      "firma, git config --local --unset user.name y --unset user.email."},
+    "en": {"un_restored": "Restored .claude/settings.json from settings.json.bak-kingdom.",
+           "un_cleaned": "Removed the brake from .claude/settings.json (there was no copy: the rest is kept).",
+           "un_nothing": "There is no .claude/settings.json to restore.",
+           "un_role": "Deleted .claude/agents/{file} (it was the kingdom's).",
+           "un_rest": "Left to do: stop serve, delete the kingdom's folder and, in each repo where init said it set "
+                      "the signature, git config --local --unset user.name and --unset user.email."},
+}
+
+
+def uninstall(root, cfg):
+    """`kingdom.py quitar`: undo what `init` put in `.claude/` (settings.json back from its .bak-kingdom copy,
+    the kingdom's own role files deleted; agents of yours are never touched). Returns plain lines."""
+    root = Path(root)
+    lang = (cfg or {}).get("language", "en")
+    q = UNINSTALL[lang]
+    out = [q["un_" + restore_settings(root)]]
+    for rid in (cfg or {}).get("roles", {}):
+        f = root / ".claude" / "agents" / f"{rid}.md"
+        if f.exists() and roles.is_ours(f):
+            f.unlink()
+            out.append(q["un_role"].format(file=f.name))
+    out.append(q["un_rest"])
+    return out
+
+
 def set_identity(root, cfg):
-    """Put the kingdom's commit signature in every adopted git building that has none of its own (its own
-    .git/config only: never --global). Returns the paths changed."""
+    """Put the kingdom's commit signature in every adopted git building that git could not sign in (no
+    user.name/user.email effective there, global included). Writes its own .git/config only, never --global.
+    Returns the paths changed."""
     who = cfg.get("git") or dict(zip(("name", "email"), doctor.DEFAULT_IDENTITY))
     done = []
     for b in cfg.get("buildings", {}).values():
         p = Path(b["path"]).expanduser()
         p = p if p.is_absolute() else (Path(root) / p).resolve()
-        if not p.is_dir() or not doctor.is_repo(p) or doctor.identity(p, local=True):
+        if not p.is_dir() or not doctor.is_repo(p) or doctor.identity(p):
             continue
         for key in ("name", "email"):
             subprocess.run(["git", "-C", str(p), "config", f"user.{key}", who[key]], capture_output=True)
@@ -393,7 +527,10 @@ def set_identity(root, cfg):
     return done
 
 
-def run(root, redo=False, answers=None, ask=input, out=print):
+def run(root, redo=False, answers=None, ask=input, out=print, here=None):
+    """Two paths. A) from scratch: the usual questions, every module ON (no `modules` key = all ON).
+    B) "I have something": asks the folder and runs `integrar` there, which installs nothing without a yes.
+    `here` = the folder where `init` was typed (default: the current one), checked for an own setup."""
     root = Path(root)
     cfg_file = root / "kingdom.json"
     previous = json.loads(cfg_file.read_text(encoding="utf-8")) if cfg_file.exists() else None
@@ -401,7 +538,15 @@ def run(root, redo=False, answers=None, ask=input, out=print):
         lang = previous.get("language", "en")
         out(Q[lang]["exists"])
         return None
-    cfg = collect(Asker(answers, ask, out), previous if redo else None)
+    asker = Asker(answers, ask, out)
+    lang = asker("language", "Idioma / Language (es/en)", (previous or {}).get("language", "es"), lang_check)
+    asker.out(Q[lang]["intro"])
+    if not redo:
+        start, folder = ask_start(asker, lang, Path.cwd() if here is None else here, root)
+        if start == "b":
+            modules.cli(root, folder, lang, ask=ask, out=out)
+            return None
+    cfg = collect(asker, previous if redo else None, lang)
     kept = write(root, cfg)
     q = Q[cfg["language"]]
     signed = set_identity(root, cfg)
@@ -410,6 +555,9 @@ def run(root, redo=False, answers=None, ask=input, out=print):
     out(q["done"].format(name=cfg["name"]))
     if kept:
         out(q["kept"].format(n=kept))
+    renamed = [f"{rid}.md" for rid in cfg["roles"] if rid.startswith("kingdom-")]
+    if renamed:
+        out(q["renamed"].format(files=", ".join(renamed)))
     return cfg
 
 

@@ -96,7 +96,7 @@ class IdentityTest(NoGlobalGit):
         from tests import ROOT
         for name in ("brakes", "templates"):
             shutil.copytree(ROOT / name, root / name)
-        answers = iter(["es", "", "Taller", "1", "15", "nada", "Ana <ana@correo.com>"])
+        answers = iter(["es", "a", "", "Taller", "1", "15", "nada", "Ana <ana@correo.com>"])
         prompts = []
         cfg = wizard.run(root, ask=lambda p: prompts.append(p) or next(answers), out=lambda *a: None)
         self.assertEqual(cfg["git"], {"name": "Ana", "email": "ana@correo.com"})

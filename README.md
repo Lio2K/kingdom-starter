@@ -1,21 +1,25 @@
 <picture>
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/banner-mobile-still.es.svg">
+  <source media="(max-width: 600px)" srcset="assets/banner-mobile.es.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner-still.es.svg">
-  <img src="assets/banner.es.svg" width="100%" alt="kingdom-starter: la palabra kingdom en cursiva ancha sobre negro, una cinta de papel (una cola, frenos puestos, cada error una lección, modo noche) y el sello del rey con la corona de cromo">
+  <img src="assets/banner.es.svg" width="100%" alt="kingdom-starter en matriz de puntos sobre negro. Panel LED: pruebas 119/119, versión 0.1.0 y 0 dependencias; etiqueta de inventario con código de barras y un LED rojo de «en marcha»">
 </picture>
 
 <p align="center">
-  <a href="LICENSE"><img src="assets/badge-license.svg" height="26" alt="MIT"></a>
-  <img src="assets/badge-python.svg" height="26" alt="Python 3.10+">
-  <img src="assets/badge-deps.svg" height="26" alt="Sin dependencias">
-  <a href="#pruebas"><img src="assets/badge-tests.svg" height="26" alt="Pruebas"></a>
-  <a href="https://docs.anthropic.com/en/docs/claude-code"><img src="assets/badge-claude.svg" height="26" alt="Hecho para Claude Code"></a>
-  <a href="https://github.com/Lio2K/kingdom-guard"><img src="assets/badge-brakes.svg" height="26" alt="Frenos: kingdom-guard"></a>
-  <a href="https://github.com/Lio2K"><img src="assets/badge-lio.svg" height="26" alt="Hecho por Lio"></a>
+  <a href="LICENSE"><img src="assets/badge-license.svg" height="28" alt="Licencia MIT"></a>
+  <img src="assets/badge-python.svg" height="28" alt="Python 3.10 o posterior">
+  <img src="assets/badge-deps.svg" height="28" alt="0 dependencias">
+  <a href="#pruebas"><img src="assets/badge-tests.svg" height="28" alt="Pruebas: 119 de 119 en verde"></a>
 </p>
 
 <p align="center"><b>Español</b> · <a href="README.en.md">English</a></p>
 
-**Una fábrica de ideas locas que se autocorrige, con muy pocos errores.** Trae tus ideas: un equipo de agentes de [Claude Code](https://docs.anthropic.com/en/docs/claude-code) las investiga, las construye, se revisa entre sí, aprende de cada error y nunca cruza las líneas que pones. Un **rey** (el agente director) mantiene la cola llena; tú solo dices sí o no.
+**Trae tus ideas locas; el reino las prueba y se corrige solo, con muy pocos errores.** Un equipo de agentes de [Claude Code](https://docs.anthropic.com/en/docs/claude-code) las investiga, las construye, se revisa entre sí, aprende de cada error y nunca cruza las líneas que pones. Un **rey** (el agente director) mantiene la cola llena; tú solo dices sí o no.
+
+**Dos caminos.** Lo primero que te pregunta el instalador es: «¿Empiezas de cero o ya tienes agentes o repos montados?».
+- **A) De cero:** contestas unas pocas preguntas y te lo monta entero, con todo activado.
+- **B) Ya tengo algo:** le dices la carpeta de lo tuyo y te propone pieza a pieza qué añadir; no instala nada sin tu sí, y `python3 kingdom.py quitar` lo deshace.
+Si en la carpeta ya ves hooks, `.claude/agents` o un `CLAUDE.md` tuyos, te recomienda el B.
 
 Se apoya en tres pilares, cada uno con su prueba en `tests/test_pillars.py`:
 
@@ -32,10 +36,10 @@ No hace falta abrir la terminal nunca.
 1. **Instala los dos programas que usa:** [Python](https://www.python.org/downloads/) (en Windows, marca *Add python.exe to PATH*) y [Claude Code](https://docs.anthropic.com/en/docs/claude-code/setup) (inicia sesión una vez).
 2. **Descarga este proyecto** (botón verde *Code* → *Download ZIP*) y descomprímelo.
 3. **Haz doble clic en `instalar.bat`** en Windows, o ejecuta `bash instalar.sh` en macOS y Linux. Lo comprueba todo; si falta algo, te dice en llano de dónde sacarlo.
-4. **Contesta 4 preguntas:** un nombre, para qué lo quieres, cuántos tokens puede gastar a la semana y con qué nombre y correo firman los commits (de serie `Kingdom <kingdom@localhost>`; se guarda solo en tus proyectos, nunca en tu git global, y sin él git no deja commitear). Con Enter aceptas lo que te sugiere.
+4. **Elige A (de cero) y contesta 4 preguntas** (con B te pregunta la carpeta: mira [¿Ya tienes agentes?](#ya-tienes-agentes)): un nombre, para qué lo quieres, cuántos tokens puede gastar a la semana y con qué nombre y correo firman los commits (de serie `Kingdom <kingdom@localhost>`; se guarda solo en tus proyectos, nunca en tu git global, y sin él git no deja commitear). Con Enter aceptas lo que te sugiere.
 5. **La web se abre sola.** Desde ahí hablas con el rey, cambias ayudantes, modelos y límites con botones, y contestas sus propuestas. Sin tocar ficheros.
 
-<img src="assets/steps.es.svg" width="100%" alt="1 doble clic · 2 cuatro preguntas · 3 habla con el rey">
+<img src="assets/steps.es.svg" width="100%" alt="Tres pasos numerados en puntos: 01 doble clic en instalar.bat o instalar.sh, 02 cuatro preguntas (nombre, para qué, tokens y firma), 03 habla con el rey en la web, que se abre sola">
 
 En la pregunta 2 eliges un reino ya hecho:
 
@@ -84,6 +88,13 @@ python3 kingdom.py noche --hasta 07:30 --tope 3
 
 Por la mañana, `state/morning-<fecha>.md` (también en la web y en el móvil, si configuras [ntfy](https://ntfy.sh)) dice qué se hizo, qué está bloqueado, qué lecciones se aprendieron, cuántos tokens se gastaron y qué propuestas esperan tu sí.
 
+## ¿Ya tienes agentes?
+
+Si ya tienes tus propios agentes, repos o un `CLAUDE.md`, lee [AGENTS.md](AGENTS.md) (en inglés, pensado para que lo lea otra IA).
+Tus repos se adoptan donde están, sin moverlos, y el reino nunca toca tu git global ni tu `CLAUDE.md`.
+Puedes usar solo los frenos (`brakes/brake.py`) o solo los guardias (`guards.py`).
+Antes de nada, `python3 kingdom.py evaluar <carpeta>` te dice qué adoptaría y qué chocaría, sin escribir nada. Después, `python3 kingdom.py integrar <carpeta>` te pregunta módulo a módulo qué quieres y solo instala eso.
+
 ## Monta tu reino en 5 minutos (con terminal)
 
 Necesitas Python 3.10+, git y Claude Code (`claude` en el PATH y con la sesión iniciada).
@@ -95,7 +106,7 @@ python3 kingdom.py init          # modo fácil (4 preguntas) o experto (todo)
 python3 kingdom.py servir --abrir  # los agentes + la web en http://127.0.0.1:8777
 ```
 
-<img src="assets/demo.es.svg" width="100%" alt="Demo animada: instalador, cuatro preguntas, la cola trabajando, la lección de un guardia y el modo noche">
+<img src="assets/demo.es.svg" width="100%" alt="Terminal animada: el instalador, las cuatro preguntas, la cola trabajando con un LED rojo en la tarea en marcha, la lección de un guardia y el modo noche">
 
 El modo experto pregunta además el nombre del rey, qué ayudantes contratar, qué proyectos adoptar como edificios, el tope por tarea, el modelo de cada rol, cuántos agentes a la vez y los avisos al móvil. Escribe `kingdom.json`, `CONSTITUCION.md`, `PLAYBOOK.md`, `.claude/agents/<rol>.md`, los frenos en `.claude/settings.json` y la skill `/rey`. Todo en texto plano.
 
@@ -137,8 +148,6 @@ flowchart LR
 
 ## La skill `/rey`
 
-<img src="assets/sticker-king.es.svg" width="140" align="right" alt="sello con corona: el rey encarga el siguiente paso">
-
 `init` instala `.claude/skills/rey/SKILL.md`. Abre Claude Code en la carpeta del reino y escribe `/rey`: el chat se convierte en tu rey. Lee la constitución, mira la cola y el gasto, te saluda en pocas líneas y reparte con `kingdom.py tarea`.
 
 ## Órdenes
@@ -154,6 +163,9 @@ flowchart LR
 | `tareas / tasks` · `gasto / spend` · `faltas / faults` · `lecciones / lessons` | Mirar |
 | `salud / health` · `auditar / audit` · `comprobar / check` | Detectores · auditar ya · ¿está todo instalado? |
 | `pausa / pause` · `seguir / resume` · `cancelar / cancel <id>` · `ok-publicar / ok-publish` | Control |
+| `evaluar / assess <carpeta>` | Solo lectura: qué adoptaría de lo que ya tienes y qué chocaría |
+| `integrar / integrate <carpeta> [--plan]` | Módulo a módulo (cola, rey, guardia, frenos…): qué aporta frente a lo tuyo, te pregunta e instala solo lo elegido; `quitar` lo deshace |
+| `quitar / uninstall` | Deshace lo de `init` en `.claude/`: restaura `settings.json.bak-kingdom` y borra los roles del reino (nunca tus agentes) |
 
 ## Preguntas frecuentes
 
@@ -163,8 +175,6 @@ Exactamente los que permitas, como límite de tokens en USD de la API. Un **lím
 </details>
 
 <details><summary><b>¿Puede un agente filtrar mis secretos o romper mi repo?</b></summary>
-
-<img src="assets/sticker-brake.es.svg" width="170" align="right" alt="git add -A tachado: el freno dice que no">
 
 Los frenos (`brakes/brake.py`, de [kingdom-guard](https://github.com/Lio2K/kingdom-guard)) actúan antes de cada herramienta y bloquean: `git add -A`/`.`/`-u`/comodines; `git add`/`commit` o ediciones fuera de las rutas de la tarea; leer `.env`, claves y credenciales en cualquier forma (`~`, `$HOME`, `${HOME}`, rutas absolutas); cambiar de rama; `claude -p` anidado; y todo lo público (push, release, publicar, crear repos) salvo que hayas dado `kingdom.py ok-publicar`. Cada bloqueo se vuelve lección. Lo que no cubren está al principio de `brake.py`: rutas construidas al vuelo y código ofuscado en un intérprete. Los frenos reducen el riesgo; no son una caja aislada.
 </details>
@@ -185,10 +195,10 @@ No. Hacer push, sacar versiones o publicar necesita tu OK con caducidad, y acept
 python3 -m unittest discover -s tests -t .
 ```
 
-El asistente se prueba con respuestas de teclado simuladas (modo fácil y experto, y las cuatro plantillas); la cola, los guardias, los frenos, las lecciones, la salud, los tres pilares, los ajustes y el chat de la web, los errores en llano y los instaladores, con reinos temporales. Sin red y sin tokens. `python3 assets/make_assets.py` vuelve a dibujar todas las imágenes.
+El asistente se prueba con respuestas de teclado simuladas (modo fácil y experto, y las cuatro plantillas); la cola, los guardias, los frenos, las lecciones, la salud, los tres pilares, los ajustes y el chat de la web, los errores en llano y los instaladores, con reinos temporales. Sin red y sin tokens. `python3 assets/make_assets.py` corre la suite y vuelve a dibujar todas las imágenes con su número real de pruebas.
 
 ## Licencia
 
-[MIT](LICENSE). Se aceptan contribuciones: mira [CONTRIBUTING.md](CONTRIBUTING.md). Las fuentes de `assets/fonts/` (Anybody y Archivo) tienen licencia SIL Open Font License 1.1.
+[MIT](LICENSE). Se aceptan contribuciones: mira [CONTRIBUTING.md](CONTRIBUTING.md). Las fuentes de `assets/fonts/` (Archivo) tienen licencia SIL Open Font License 1.1.
 
-<p align="center"><a href="https://github.com/Lio2K"><img src="assets/sticker-signature.svg" width="120" alt="Lio"></a><br><sub>made by Lio2K · github.com/Lio2K · todas las imágenes están dibujadas con código</sub></p>
+<p align="center"><a href="https://github.com/Lio2K"><img src="assets/sticker-signature.svg" width="180" alt="Firma de Lio, a mano"></a><br><sub>Hecho por Lio · <a href="https://github.com/Lio2K">github.com/Lio2K</a></sub></p>

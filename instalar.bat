@@ -1,7 +1,7 @@
 @echo off
 rem One-step installer for Windows / Instalador de un paso para Windows: double click it.
-rem Checks Python 3.10+, git and Claude Code, explains how to get what is missing, sets up the kingdom (easy
-rem mode: 3 questions) and opens the web.
+rem Checks Python 3.10+, git and Claude Code, explains how to get what is missing, sets up the kingdom (first
+rem question: from scratch, or integrate what you already have module by module) and opens the web.
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
@@ -45,6 +45,10 @@ echo.
 if not exist kingdom.json (
   %PY% kingdom.py init
   if errorlevel 1 goto again
+)
+if not exist kingdom.json (
+  echo  Listo: no he instalado nada. / Done: nothing installed.
+  goto end
 )
 echo.
 echo  Abriendo la web del reino. Para pararlo, cierra esta ventana.

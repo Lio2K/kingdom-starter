@@ -112,7 +112,7 @@ def apply(root, cfg, kind, p):
     lang = cfg.get("language", "en")
     undo = None
     if kind == "add_role":
-        rid = roles.role_id(p["key"], lang)
+        rid = roles.free_id(Path(root) / ".claude" / "agents", roles.role_id(p["key"], lang))
         model = p.get("model") or roles.CATALOG[p["key"]]["model"]
         cfg["roles"][rid] = {"key": p["key"], "model": model}
         f, retired = _agent(root, rid), _agent(root, rid).with_suffix(".md.retired")
@@ -120,7 +120,7 @@ def apply(root, cfg, kind, p):
         if retired.exists():  # coming back keeps its lessons
             retired.replace(f)
         else:
-            f.write_text(roles.render(p["key"], lang, model, cfg), encoding="utf-8")
+            f.write_text(roles.render(p["key"], lang, model, cfg, name=rid), encoding="utf-8")
         undo = ("retire_role", {"role": rid})
     elif kind == "retire_role":
         r = cfg["roles"].pop(p["role"])

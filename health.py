@@ -63,7 +63,7 @@ def role_files(c, cfg, root, ops, when):
             continue
         keep = lessons.split(text)[1] if text else []
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(roles.render(r["key"], cfg.get("language", "en"), r.get("model", "sonnet"), cfg, keep),
+        f.write_text(roles.render(r["key"], cfg.get("language", "en"), r.get("model", "sonnet"), cfg, keep, name=rid),
                      encoding="utf-8")
         out.append(f"{rid}.md rebuilt")
     return out

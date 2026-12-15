@@ -41,7 +41,7 @@ class WizardTest(unittest.TestCase):
 
     def test_interactive_asks_everything_and_writes_files(self):
         cfg, ask = self.interactive([
-            "es", "e", "Reino Prueba", "Rey Prueba", "4", "",     # language, expert, name, king, software, roles
+            "es", "a", "e", "Reino Prueba", "Rey Prueba", "4", "",  # language, from scratch, expert, name, king...
             str(self.app), "app", "",                              # one building, then finish
             "abc", "10",                                           # weekly: invalid, then valid
             "50", "2",                                             # task cap above weekly, then valid
@@ -73,7 +73,7 @@ class WizardTest(unittest.TestCase):
         self.assertEqual(cfg["purpose"], "software")
 
     def test_custom_roles_and_models(self):
-        cfg, _ = self.interactive(["en", "x", "", "", "2", "1,2", "", "", "", "n",
+        cfg, _ = self.interactive(["en", "a", "x", "", "", "2", "1,2", "", "", "", "n",
                                    "haiku", "", "", "opus", "", "1", "", ""])
         # roles: king, guard, auditor (always) + catalog #1 and #2 of the optional list
         self.assertEqual(list(cfg["roles"]), ["king", "guard", "auditor", "developer", "reviewer"])
@@ -86,9 +86,9 @@ class WizardTest(unittest.TestCase):
     def test_easy_mode_asks_four_questions(self):
         """Easy mode (the default for people): name, what for, weekly token limit and the commit signature.
         Everything else by default; the king goes with haiku."""
-        cfg, ask = self.interactive(["es", "", "Taller de Ana", "1", "15", ""])
+        cfg, ask = self.interactive(["es", "", "", "Taller de Ana", "1", "15", ""])
         self.assertEqual(ask.answers, [])
-        questions = [p for p in ask.prompts if not p.startswith("Idioma")]
+        questions = [p for p in ask.prompts if not p.startswith(("Idioma", "¿Empiezas de cero"))]
         self.assertEqual(len(questions), 5, questions)  # the mode question + the 4 questions
         self.assertEqual(cfg["roles"]["rey"]["model"], "haiku")
         self.assertEqual(cfg["git"], {"name": "Kingdom", "email": "kingdom@localhost"})
