@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Brakes origin / Origen de los frenos (kingdom-guard)
+    url: https://github.com/Lio2K/kingdom-guard
+    about: Issues about the standalone brakes go there / Lo de los frenos sueltos va allí
