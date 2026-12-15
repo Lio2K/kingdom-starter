@@ -10,7 +10,7 @@ Thanks for helping! *¿Prefieres español? Escribe en español, se contesta igua
 - **Brakes only get stricter.** A change to `brakes/brake.py` must keep every existing test green. If you close a gap, also test the other spellings of the same thing (`~`, `$HOME`, `${HOME}`, absolute paths) and list what stays uncovered in the module docstring.
 - **No personal data** in examples, fixtures or screenshots.
 - **Plain words for people.** Anything a non-technical user reads (wizard, installers, errors, web) avoids jargon and says how to fix it.
-- **Stickers, not mascots.** Images are drawn with code in `assets/make_assets.py`: black with grain, paper text, one brown accent, chrome only on the crown and the seal. No AI-generated characters.
+- **Hardware labels, not mascots.** Images are drawn with code: black, a dot matrix, 7-segment LEDs, one red LED, a kit inventory label and a pinch of holographic. No chrome, no stickers, no AI-generated characters.
 
 ## Layout
 | Path | What it is |
@@ -31,7 +31,8 @@ Thanks for helping! *¿Prefieres español? Escribe en español, se contesta igua
 | `brakes/brake.py` | The PreToolUse hook (origin: kingdom-guard) |
 | `templates/` | Constitution, playbook and `/rey` skill templates |
 | `web/index.html` | The workshop, settings with buttons and the chat with the king |
-| `assets/make_assets.py` | Draws every sticker, badge, banner and demo (SVG, with code) and puts the fonts into `web/index.html` |
+| `assets/make_assets.py` | Runs the suite, draws the badges and the signature (SVG), puts the fonts into `web/index.html` and calls `raster.py` |
+| `assets/raster.py` | The README images in WEBP/PNG (header, cards, steps, demo, signature), photographed with headless Chrome and packed with ffmpeg; frame 0 already shows the real figures |
 
 ## Adding a role
 Add an entry to `CATALOG` in `roles.py` with both languages, and to a purpose in `PURPOSES` if it fits one. Add a line to the role tables of both READMEs.
