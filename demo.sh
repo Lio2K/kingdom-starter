@@ -10,7 +10,7 @@ PORT="${KINGDOM_DEMO_PORT:-8778}"
 export KINGDOM_NO_NOTIFY=1 KINGDOM_SIM_DELAY="${KINGDOM_SIM_DELAY:-1.2}"
 
 mkdir -p "$DEMO/kingdom" "$DEMO/app"
-for f in kingdom.py roles.py lessons.py guards.py health.py wizard.py proposals.py learning.py night.py doctor.py; do cp "$SRC/$f" "$DEMO/kingdom/"; done
+for f in kingdom.py roles.py lessons.py guards.py health.py wizard.py proposals.py learning.py night.py doctor.py modules.py assess.py; do cp "$SRC/$f" "$DEMO/kingdom/"; done
 for d in brakes templates web assets; do cp -R "$SRC/$d" "$DEMO/kingdom/$d"; done
 git -C "$DEMO/app" init -q
 
