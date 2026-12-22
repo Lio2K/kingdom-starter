@@ -227,4 +227,4 @@ The wizard is tested with simulated keyboard answers (easy and expert modes, the
 
 [MIT](LICENSE). Contributions welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). The fonts in `assets/fonts/` (Archivo) are under the SIL Open Font License 1.1.
 
-<p align="center"><a href="https://github.com/Lio2K"><img src="assets/signature.webp" width="200" alt="Lio's signature, by hand, in white on a black plate"></a><br><sub>Made by Lio · <a href="https://github.com/Lio2K">github.com/Lio2K</a></sub></p>
+<p align="center"><a href="https://github.com/Lio2K"><picture><source media="(prefers-color-scheme: light)" srcset="assets/signature-light.webp"><img src="assets/signature.webp" width="180" alt="Lio, signed by hand"></picture></a><br><sub>Made by Lio · <a href="https://github.com/Lio2K">github.com/Lio2K</a></sub></p>

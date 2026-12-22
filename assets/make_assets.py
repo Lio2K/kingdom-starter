@@ -5,7 +5,7 @@
     python3 assets/make_assets.py --tests 92/92  # skip the run (only if you have just run the suite)
     python3 assets/make_assets.py --no-raster    # only the SVGs (no Chrome or ffmpeg needed)
 
-The README images (header, cards, steps, demo, signature) are WEBP/PNG made by raster.py with headless Chrome and
+The README images (header, cards, steps, demo) are WEBP/PNG made by raster.py with headless Chrome and
 ffmpeg from the drawings below: GitHub's mobile app shows a broken image for an SVG header inside <picture>.
 
 No chrome, no stickers, no drawings: dots, segments, bars and one hand-written signature.
@@ -472,7 +472,7 @@ def run_tests():
 
 def write_all(tests):
     files = {"sticker-signature.svg": signature()}
-    # The header, the cards, the steps, the demo and the signature go to the README as WEBP/PNG (raster.py):
+    # The header, the cards, the steps and the demo go to the README as WEBP/PNG (raster.py):
     # GitHub's mobile app does not show SVG headers inside <picture>. banner(), steps() and demo() stay as their source.
     for key, text in badges(tests).items():
         files[f"badge-{key}.svg"] = text

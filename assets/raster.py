@@ -9,7 +9,8 @@ Rules: frame 0 already shows the full name and the final numbers. The header ani
 dots and LEDs, then the one red LED switches on: nothing ever counts through made-up numbers. One pass, it ends on the
 still frame, which is also saved as PNG.
 Outputs (es/en): header[-mobile][.es].webp, header[-mobile]-still[.es].png, card-{paths,pillars,night}[-mobile][.es].webp,
-steps[-mobile][.es].webp, demo[-mobile][.es].webp, signature.webp.
+steps[-mobile][.es].webp, demo[-mobile][.es].webp.
+signature.webp and signature-light.webp are not made here: they come from the Lio2K brand files.
 """
 import math
 import os
@@ -413,7 +414,7 @@ def demo_mobile(lang, n):
     return frame(1080, 740, body)
 
 
-# ---------------------------------------------------------------- steps, demo, signature (the old SVG designs, in raster)
+# ---------------------------------------------------------------- steps, demo (the old SVG designs, in raster)
 def zoomed(svg_text, k):
     w, h = (int(n) for n in __import__("re").search(r'width="(\d+)" height="(\d+)"', svg_text).groups())
     return svg_text.replace(f'width="{w}" height="{h}"', f'width="{w * k:g}" height="{h * k:g}"', 1), (int(w * k), int(h * k))
@@ -530,10 +531,6 @@ def write_all(tests):
             shots = shoot(exe, [demo_mobile(lang, k) for k in range(1, n + 1)], (1080, 740), tmp, f"demom{lang}")
             webp_anim(shots, [700] * (n - 1) + [100], HERE / f"demo-mobile{sfx}.webp")
             made += [f"demo{sfx}.webp", f"demo-mobile{sfx}.webp"]
-        sig, size = zoomed(K.signature().replace("animation:s ", "animation:none;x:"), 2)
-        [shot] = shoot(exe, [sig], size, tmp, "sig")
-        webp(shot, HERE / "signature.webp", 92)
-        made.append("signature.webp")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return made

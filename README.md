@@ -227,4 +227,4 @@ El asistente se prueba con respuestas de teclado simuladas (modo fácil y expert
 
 [MIT](LICENSE). Se aceptan contribuciones: mira [CONTRIBUTING.md](CONTRIBUTING.md). Las fuentes de `assets/fonts/` (Archivo) tienen licencia SIL Open Font License 1.1.
 
-<p align="center"><a href="https://github.com/Lio2K"><img src="assets/signature.webp" width="200" alt="Firma de Lio, a mano, en blanco sobre una placa negra"></a><br><sub>Hecho por Lio · <a href="https://github.com/Lio2K">github.com/Lio2K</a></sub></p>
+<p align="center"><a href="https://github.com/Lio2K"><picture><source media="(prefers-color-scheme: light)" srcset="assets/signature-light.webp"><img src="assets/signature.webp" width="180" alt="Lio, firmado a mano"></picture></a><br><sub>Hecho por Lio · <a href="https://github.com/Lio2K">github.com/Lio2K</a></sub></p>
