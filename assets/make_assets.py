@@ -13,7 +13,6 @@ Outputs (es/en where there is text):
   banner[-still][.es].svg         header 1280x400: "kingdom-starter" in dots, LED panel (tests, version, deps),
                                   an inventory label with a real Code 128 and the only red LED ("running")
   banner-mobile[-still][.es].svg  the same at 720x600 for narrow screens (<picture> in the README)
-  badge-*.svg                     monochrome kit badges (label in mono, value in LED or dot matrix)
   steps.{en,es}.svg, demo.{en,es}.svg
   sticker-signature.svg           "Lio" by hand, drawn in 1.5 s (the name stays: the web serves it)
 Animations are CSS inside the SVG (GitHub runs no JS); every animated file stops under prefers-reduced-motion and has
@@ -319,44 +318,6 @@ def banner(tests, lang="en", animated=True, mobile=False):
     return svg(w, h, body, alt, BANNER_CSS if a else "", LED_DEFS)
 
 
-# ---------------------------------------------------------------- badges: the kit's l2k-badge (32 px, black, mono label)
-def badge(label, value, mode="led", state=None, h=40):
-    """40 px tall (it was 32): next to a 100%-wide header the small ones looked lost."""
-    et, fs = label.upper(), 15
-    etw, pad, gap, vh = round(len(et) * 9 + len(et) * 1.1), 15, 14, 23
-    if mode == "dm":
-        pts, cols, rows = matrix(value)
-        p = vh / rows
-        vw = cols * p
-    else:
-        vw = led_width(value, vh)
-    dot = 15 if state else 0
-    x1 = pad + etw + gap
-    xv = x1 + gap + dot
-    w = round(xv + vw + pad)
-    if mode == "dm":
-        val, _, _ = dots(value, xv, (h - vh) / 2, p, grid=.12, pid="b")
-    else:
-        val = led(value, xv - 2.6 * vh / 19.2, (h - vh) / 2 - .6 * vh / 19.2, vh)
-    color = ROJO if state == "fail" else BLANCO
-    title = f"{label}: {value}" + (" (failing)" if state == "fail" else "")
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
-            f'aria-label="{escape(title)}"><title>{escape(title)}</title><defs>{LED_DEFS if mode == "led" else ""}</defs>'
-            f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="8" fill="{NEGRO}" stroke="#2A2A2A"/>'
-            f'<text x="{pad}" y="{h / 2 + 5.2}" fill="#B8B8B8" font-family="{MONO}" font-size="{fs}" letter-spacing="1.1" '
-            f'textLength="{etw}" lengthAdjust="spacingAndGlyphs">{escape(et)}</text>'
-            f'<path d="M{x1} 10v{h - 20}" stroke="#3A3A3A"/>'
-            + (f'<circle cx="{x1 + gap + 4}" cy="{h / 2}" r="4" fill="{color}"/>' if state else "")
-            + val + "</svg>\n")
-
-
-def badges(tests):
-    passed, total = tests
-    return {"license": badge("License", "MIT", "dm"), "python": badge("Python", "3.10+", "dm"),
-            "deps": badge("Deps", "0"),
-            "tests": badge("Tests", f"{passed}/{total}", state="ok" if passed == total else "fail")}
-
-
 # ---------------------------------------------------------------- steps and demo
 def steps(lang):
     """Three rows: the step number in dots, the step in Archivo 600, the detail in mono. A dotted wire joins them."""
@@ -470,12 +431,10 @@ def run_tests():
     return total - bad, total
 
 
-def write_all(tests):
+def write_all():
     files = {"sticker-signature.svg": signature()}
     # The header, the cards, the steps and the demo go to the README as WEBP/PNG (raster.py):
     # GitHub's mobile app does not show SVG headers inside <picture>. banner(), steps() and demo() stay as their source.
-    for key, text in badges(tests).items():
-        files[f"badge-{key}.svg"] = text
     for name, text in files.items():
         (HERE / name).write_text(text, encoding="utf-8")
     inject_web()
@@ -486,7 +445,7 @@ if __name__ == "__main__":
     arg = sys.argv[sys.argv.index("--tests") + 1] if "--tests" in sys.argv else None
     tests = tuple(int(n) for n in arg.split("/")) if arg else run_tests()
     print(f"tests {tests[0]}/{tests[1]}")
-    print("\n".join(write_all(tests)))
+    print("\n".join(write_all()))
     if "--no-raster" not in sys.argv:
         import raster
         print("\n".join(raster.write_all(tests)))

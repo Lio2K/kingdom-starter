@@ -7,16 +7,11 @@
 </picture>
 </p>
 
-<p align="center">
-  <a href="LICENSE"><img src="assets/badge-license.svg" height="40" alt="Licencia MIT"></a>
-  <img src="assets/badge-python.svg" height="40" alt="Python 3.10 o posterior">
-  <img src="assets/badge-deps.svg" height="40" alt="0 dependencias">
-  <a href="#pruebas"><img src="assets/badge-tests.svg" height="40" alt="Pruebas: 119 de 119 en verde"></a>
-</p>
+**Español** · [English](README.en.md)
 
-<p align="center"><b>Español</b> · <a href="README.en.md">English</a></p>
+Python 3.10 o posterior · [MIT](LICENSE)
 
-**Trae tus ideas locas; el reino las prueba y se corrige solo, con muy pocos errores.** Un equipo de agentes de [Claude Code](https://docs.anthropic.com/en/docs/claude-code) las investiga, las construye, se revisa entre sí, aprende de cada error y nunca cruza las líneas que pones. Un **rey** (el agente director) mantiene la cola llena; tú solo dices sí o no.
+Una plantilla para montar tu propio equipo de agentes de [Claude Code](https://docs.anthropic.com/en/docs/claude-code), con cola de tareas, revisión y tope de gasto. Tú traes tus ideas locas; los agentes las investigan, las construyen y se revisan entre sí, y cada falta queda como lección para la siguiente tarea. Unos frenos paran lo que se sale de los límites que pones. Un **rey** (el agente director) mantiene la cola llena; tú solo dices sí o no.
 
 **Dos caminos.** Lo primero que te pregunta el instalador es: «¿Empiezas de cero o ya tienes agentes o repos montados?».
 
@@ -227,4 +222,4 @@ El asistente se prueba con respuestas de teclado simuladas (modo fácil y expert
 
 [MIT](LICENSE). Se aceptan contribuciones: mira [CONTRIBUTING.md](CONTRIBUTING.md). Las fuentes de `assets/fonts/` (Archivo) tienen licencia SIL Open Font License 1.1.
 
-<p align="center"><a href="https://github.com/Lio2K"><picture><source media="(prefers-color-scheme: light)" srcset="assets/signature-light.webp"><img src="assets/signature.webp" width="180" alt="Lio, firmado a mano"></picture></a><br><sub>Hecho por Lio · <a href="https://github.com/Lio2K">github.com/Lio2K</a></sub></p>
+<p align="center"><a href="https://github.com/Lio2K"><picture><source media="(prefers-color-scheme: light)" srcset="assets/signature-light.webp"><img src="assets/signature.webp" width="180" alt="Firma de Lio"></picture></a><br><sub>Hecho por Lio · <a href="https://github.com/Lio2K">github.com/Lio2K</a></sub></p>

@@ -31,7 +31,7 @@ Thanks for helping! *¿Prefieres español? Escribe en español, se contesta igua
 | `brakes/brake.py` | The PreToolUse hook (origin: kingdom-guard) |
 | `templates/` | Constitution, playbook and `/rey` skill templates |
 | `web/index.html` | The workshop, settings with buttons and the chat with the king |
-| `assets/make_assets.py` | Runs the suite, draws the badges and the signature of the local web (SVG), puts the fonts into `web/index.html` and calls `raster.py` |
+| `assets/make_assets.py` | Runs the suite, draws the signature of the local web (SVG), puts the fonts into `web/index.html` and calls `raster.py` |
 | `assets/raster.py` | The README images in WEBP/PNG (header, cards, steps, demo), photographed with headless Chrome and packed with ffmpeg; frame 0 already shows the real figures |
 | `assets/signature.webp` `assets/signature-light.webp` | The signature at the foot of both READMEs (dark and light theme); brand files, no script makes them |
 
