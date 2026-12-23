@@ -9,7 +9,7 @@
 
 **Español** · [English](README.en.md)
 
-Python 3.10 o posterior · [MIT](LICENSE)
+v0.1.0 · 119 de 119 pruebas · Python 3.10 o posterior, sin dependencias · [MIT](LICENSE)
 
 Una plantilla para montar tu propio equipo de agentes de [Claude Code](https://docs.anthropic.com/en/docs/claude-code), con cola de tareas, revisión y tope de gasto. Tú traes tus ideas locas; los agentes las investigan, las construyen y se revisan entre sí, y cada falta queda como lección para la siguiente tarea. Unos frenos paran lo que se sale de los límites que pones. Un **rey** (el agente director) mantiene la cola llena; tú solo dices sí o no.
 
@@ -124,7 +124,9 @@ python3 kingdom.py servir --abrir  # los agentes + la web en http://127.0.0.1:87
 
 <p>
 <picture>
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/demo-mobile-still.es.webp">
   <source media="(max-width: 600px)" srcset="assets/demo-mobile.es.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/demo-still.es.webp">
   <img src="assets/demo.es.webp" width="100%" alt="Terminal animada, línea a línea y simulada, sin gastar tokens: el instalador, las cuatro preguntas, la cola trabajando con un LED rojo en la tarea en marcha, la lección de un guardia y el modo noche">
 </picture>
 </p>

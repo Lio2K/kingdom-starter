@@ -5,7 +5,7 @@ Thanks for helping! *¿Prefieres español? Escribe en español, se contesta igua
 ## Ground rules
 - **Standard library only.** Python 3.10+, no `pip install`. If you need a dependency, open an issue first.
 - **Small, focused changes.** One fix or feature per pull request.
-- **Tests first-class.** Every change comes with a test: `python3 -m unittest discover -s tests -t .` must pass.
+- **Tests first-class.** Every change comes with a test: `python3 -m unittest discover -s tests -t .` must pass. If the number of tests changes, update the line under the header in both READMEs.
 - **Docs travel with code.** If you change behaviour, update `README.md` (español) and `README.en.md` (English) in the same PR.
 - **Brakes only get stricter.** A change to `brakes/brake.py` must keep every existing test green. If you close a gap, also test the other spellings of the same thing (`~`, `$HOME`, `${HOME}`, absolute paths) and list what stays uncovered in the module docstring.
 - **No personal data** in examples, fixtures or screenshots.

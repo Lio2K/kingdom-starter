@@ -9,7 +9,7 @@
 
 [Español](README.md) · **English**
 
-Python 3.10 or newer · [MIT](LICENSE)
+v0.1.0 · 119 of 119 tests · Python 3.10 or newer, no dependencies · [MIT](LICENSE)
 
 A template to set up your own team of [Claude Code](https://docs.anthropic.com/en/docs/claude-code) agents, with a task queue, review and a spend cap. You bring your crazy ideas; the agents research them, build them and review each other's work, and every fault becomes a lesson for the next task. Brakes stop whatever goes past the limits you set. A **king** (the director agent) keeps the queue full; you only say yes or no.
 
@@ -124,7 +124,9 @@ python3 kingdom.py serve --open # the workers + the web at http://127.0.0.1:8777
 
 <p>
 <picture>
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/demo-mobile-still.webp">
   <source media="(max-width: 600px)" srcset="assets/demo-mobile.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/demo-still.webp">
   <img src="assets/demo.webp" width="100%" alt="Animated terminal, line by line and simulated, no tokens spent: the installer, four questions, the queue at work with a red LED on the running task, a guard's lesson and night mode">
 </picture>
 </p>
